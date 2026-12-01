@@ -1,17 +1,28 @@
+
 from typing import Optional
-from pydantic import BaseModel
+from sqlmodel import Field, SQLModel
 
 
-class PlaylistBase(BaseModel):
+class PlaylistBase(SQLModel):
     nombre: str
     descripcion: Optional[str] = None
-    usuario_id: int
 
 
-class PlaylistID(PlaylistBase):
-    id: int
+class PlaylistID(PlaylistBase, table=True):
+    id: Optional[int] = Field(default=None, primary_key=True)
 
 
-class PlaylistActualizar(BaseModel):
+class PlaylistActualizar(SQLModel):
     nombre: Optional[str] = None
     descripcion: Optional[str] = None
+
+
+class PlaylistCancion(SQLModel, table=True):
+    playlist_id: int = Field(
+        foreign_key="playlistid.id",
+        primary_key=True
+    )
+    cancion_id: int = Field(
+        foreign_key="cancionid.id",
+        primary_key=True
+    )

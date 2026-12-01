@@ -1,17 +1,26 @@
+
 from typing import Optional
-from pydantic import BaseModel, EmailStr, Field
+from sqlmodel import Field, SQLModel
+from pydantic import EmailStr
 
 
-class UsuarioBase(BaseModel):
+class UsuarioBase(SQLModel):
     nombre: str
     correo: EmailStr
-    estado: str = Field(default="activo", pattern="^(activo|inactivo)$")
+    estado: str = Field(
+        default="activo",
+        pattern="^(activo|inactivo)$"
+    )
 
 
-class UsuarioID(UsuarioBase):
-    id: int
+class UsuarioID(UsuarioBase, table=True):
+    id: Optional[int] = Field(default=None, primary_key=True)
 
 
-class UsuarioActualizar(BaseModel):
+class UsuarioActualizar(SQLModel):
     nombre: Optional[str] = None
     correo: Optional[EmailStr] = None
+    estado: Optional[str] = Field(
+        default=None,
+        pattern="^(activo|inactivo)$"
+    )

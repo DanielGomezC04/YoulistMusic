@@ -1,16 +1,17 @@
+
 from typing import Optional
-from pydantic import BaseModel
+from sqlmodel import Field, SQLModel
 
 
-class GeneroBase(BaseModel):
+class GeneroBase(SQLModel):
     nombre: str
     descripcion: Optional[str] = None
 
 
-class GeneroID(GeneroBase):
-    id: int
+class GeneroID(GeneroBase, table=True):
+    id: Optional[int] = Field(default=None, primary_key=True)
 
 
-class GeneroActualizar(BaseModel):
+class GeneroActualizar(SQLModel):
     nombre: Optional[str] = None
     descripcion: Optional[str] = None

@@ -1,8 +1,14 @@
 
 from fastapi import APIRouter, status, HTTPException
 
-from data.repositories import artistas_csv
 from models.artista import ArtistaBase, ArtistaID
+from data.db.operations.artista_operations_db import (
+    crear_artista_db,
+    mostrar_artistas_db,
+    mostrar_artista_db,
+    actualizar_artista_db,
+    eliminar_artista_db
+)
 
 
 router = APIRouter()
@@ -14,11 +20,7 @@ router = APIRouter()
     response_model=ArtistaID
 )
 def crear_artista(nuevo_artista: ArtistaBase):
-    artista = artistas_csv.crear(
-        nuevo_artista.model_dump(mode="json")
-    )
-
-    return artista
+    return crear_artista_db(nuevo_artista)
 
 
 @router.get(
@@ -27,16 +29,16 @@ def crear_artista(nuevo_artista: ArtistaBase):
     response_model=list[ArtistaID]
 )
 def mostrar_artistas():
-    return artistas_csv.obtener_todos()
+    return mostrar_artistas_db()
 
 
 @router.get("/buscar/{nombre}")
 def buscar_artista_por_nombre(nombre: str):
-    artistas = artistas_csv.obtener_todos()
+    artistas = mostrar_artistas_db()
 
     resultados = [
         artista for artista in artistas
-        if nombre.lower() in artista["nombre"].lower()
+        if nombre.lower() in artista.nombre.lower()
     ]
 
     if not resultados:
@@ -54,7 +56,7 @@ def buscar_artista_por_nombre(nombre: str):
     response_model=ArtistaID
 )
 def actualizar_artista(id: int, datos: dict):
-    artista = artistas_csv.actualizar(id, datos)
+    artista = actualizar_artista_db(id, datos)
 
     if not artista:
         raise HTTPException(
@@ -70,7 +72,7 @@ def actualizar_artista(id: int, datos: dict):
     status_code=status.HTTP_204_NO_CONTENT
 )
 def eliminar_artista(id: int):
-    eliminado = artistas_csv.eliminar(id)
+    eliminado = eliminar_artista_db(id)
 
     if not eliminado:
         raise HTTPException(
