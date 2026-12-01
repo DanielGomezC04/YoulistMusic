@@ -1,7 +1,8 @@
 
-from fastapi import APIRouter, status, HTTPException
+from fastapi import APIRouter, status, HTTPException, UploadFile, File, Form
 
 from models.artista import ArtistaBase, ArtistaID, ArtistaActualizar
+from data.db.image_storage import subir_imagen
 from data.db.operations.artista_operations_db import (
     crear_artista_db,
     mostrar_artistas_db,
@@ -14,12 +15,33 @@ from data.db.operations.artista_operations_db import (
 router = APIRouter()
 
 
+
 @router.post(
     "/",
     status_code=status.HTTP_201_CREATED,
     response_model=ArtistaID
 )
-def crear_artista(nuevo_artista: ArtistaBase):
+def crear_artista(
+    nombre: str = Form(...),
+    biografia: str = Form(None),
+    imagen_url: str = Form(None),
+    archivo: UploadFile = File(None)
+):
+    if archivo and imagen_url:
+        raise HTTPException(
+            status_code=400,
+            detail="Debes enviar una imagen por archivo o por URL, no ambas"
+        )
+
+    if archivo:
+        imagen_url = subir_imagen(archivo, "artistas")
+
+    nuevo_artista = ArtistaBase(
+        nombre=nombre,
+        biografia=biografia,
+        imagen_url=imagen_url
+    )
+
     return crear_artista_db(nuevo_artista)
 
 
