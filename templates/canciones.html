@@ -1,0 +1,228 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>YoulistMusic | Canciones</title>
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', path='css/styles.css') }}">
+</head>
+
+<body>
+
+    <nav class="navbar barra-navegacion">
+        <div class="navbar-brand">
+            <a class="navbar-item logo" href="/">
+                Youlist<span>Music</span>
+            </a>
+        </div>
+
+        <div class="navbar-menu is-active">
+            <div class="navbar-end">
+                <div class="navbar-item">
+                    <span class="tag estado">TU BIBLIOTECA MUSICAL</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="columns is-gapless">
+
+        <aside class="column is-2 menu-lateral">
+
+            <p class="menu-label">GENERAL</p>
+
+            <ul class="menu-list">
+                <li><a href="/">⌂ Inicio</a></li>
+                <li><a href="/biblioteca/canciones" class="is-active">♫ Canciones</a></li>
+                <li><a href="/artistas/">♙ Artistas</a></li>
+                <li><a href="/playlists/">▤ Playlists</a></li>
+                <li><a href="/usuarios/">♧ Usuarios</a></li>
+            </ul>
+
+            <div class="mensaje-lateral">
+                <p>Tu música.</p>
+                <p>Tu colección.</p>
+                <span>YoulistMusic © 2026</span>
+            </div>
+
+        </aside>
+
+        <main class="column contenido-principal">
+
+            <section class="section">
+
+                <div class="level">
+                    <div class="level-left">
+                        <div>
+                            <p class="texto-rojo">BIBLIOTECA MUSICAL</p>
+                            <h1 class="title is-3 has-text-white">
+                                Canciones
+                            </h1>
+                            <p class="has-text-grey">
+                                Administra y consulta tu colección musical.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="level-right">
+                        <button class="button boton-rojo"
+                                onclick="document.getElementById('formulario').classList.toggle('is-hidden')">
+                            + Agregar canción
+                        </button>
+                    </div>
+                </div>
+
+                <!-- FORMULARIO -->
+                <div id="formulario" class="box tarjeta-estadistica is-hidden">
+
+                    <h2 class="title is-5 has-text-white">
+                        Registrar canción
+                    </h2>
+
+                    <form action="/canciones/" method="POST"
+                          enctype="multipart/form-data">
+
+                        <div class="field">
+                            <label class="label has-text-white">Título</label>
+                            <input class="input" type="text"
+                                   name="titulo" required>
+                        </div>
+
+                        <div class="field">
+                            <label class="label has-text-white">
+                                Duración (segundos)
+                            </label>
+                            <input class="input" type="number"
+                                   name="duracion" min="1" required>
+                        </div>
+
+                        <div class="field">
+                            <label class="label has-text-white">Artista</label>
+                            <div class="select is-fullwidth">
+                                <select name="artista_id" required>
+                                    <option value="">Selecciona un artista</option>
+                                    {% for artista in artistas %}
+                                    <option value="{{ artista.id }}">
+                                        {{ artista.nombre }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label class="label has-text-white">Género</label>
+                            <input class="input" type="text"
+                                   name="genero" required
+                                   placeholder="Ejemplo: Rock">
+                        </div>
+
+                        <div class="field">
+                            <label class="label has-text-white">
+                                Portada de la canción
+                            </label>
+                            <input class="input" type="file"
+                                   name="archivo" accept="image/*">
+                        </div>
+
+                        <button type="submit" class="button boton-rojo">
+                            Guardar canción
+                        </button>
+
+                    </form>
+                </div>
+
+                <!-- BUSCADOR -->
+                <div class="field mt-5">
+                    <label class="label has-text-white">
+                        Buscar canción
+                    </label>
+
+                    <div class="control">
+                        <input id="buscador" class="input"
+                               type="text"
+                               placeholder="Escribe el nombre de una canción...">
+                    </div>
+                </div>
+
+                <!-- TABLA -->
+                <div class="table-container mt-5">
+                    <table class="table is-fullwidth tabla-musica">
+                        <thead>
+                            <tr>
+                                <th>Portada</th>
+                                <th>Título</th>
+                                <th>Duración</th>
+                                <th>Artista</th>
+                                <th>Género</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="lista-canciones">
+
+                            {% for cancion in canciones %}
+                            <tr>
+                                <td>
+                                    {% if cancion.portada_url %}
+                                    <img src="{{ cancion.portada_url }}"
+                                         alt="Portada"
+                                         class="portada-cancion">
+                                    {% else %}
+                                    <span class="has-text-grey">Sin portada</span>
+                                    {% endif %}
+                                </td>
+
+                                <td>{{ cancion.titulo }}</td>
+                                <td>{{ cancion.duracion }} s</td>
+
+                                <td>
+                                    {% for artista in artistas %}
+                                        {% if artista.id == cancion.artista_id %}
+                                            {{ artista.nombre }}
+                                        {% endif %}
+                                    {% endfor %}
+                                </td>
+
+                                <td>{{ cancion.genero }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="has-text-centered">
+                                    No hay canciones registradas.
+                                </td>
+                            </tr>
+                            {% endfor %}
+
+                        </tbody>
+                    </table>
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script>
+        const buscador = document.getElementById("buscador");
+
+        buscador.addEventListener("input", function () {
+            const texto = this.value.toLowerCase();
+
+            document.querySelectorAll("#lista-canciones tr").forEach(fila => {
+                fila.style.display = fila.textContent.toLowerCase().includes(texto)
+                    ? ""
+                    : "none";
+            });
+        });
+    </script>
+
+</body>
+</html>
