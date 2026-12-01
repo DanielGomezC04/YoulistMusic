@@ -22,8 +22,11 @@ from data.db.operations.playlist_operations_db import (
 router = APIRouter()
 
 
-@router.post("/", status_code=status.HTTP_201_CREATED,
-             response_model=PlaylistID)
+@router.post(
+    "/",
+    status_code=status.HTTP_201_CREATED,
+    response_model=PlaylistID
+)
 def crear_playlist(nueva_playlist: PlaylistBase):
     return crear_playlist_db(nueva_playlist)
 
@@ -33,9 +36,29 @@ def mostrar_playlists():
     return mostrar_playlists_db()
 
 
-@router.get("/{id}", response_model=PlaylistID)
-def mostrar_playlist(id: int):
-    playlist = mostrar_playlist_db(id)
+@router.get("/buscar/{nombre}")
+def buscar_playlist_por_nombre(nombre: str):
+
+    playlists = mostrar_playlists_db()
+
+    resultados = [
+        playlist for playlist in playlists
+        if nombre.lower() in playlist.nombre.lower()
+    ]
+
+    if not resultados:
+        raise HTTPException(
+            status_code=404,
+            detail="No se encontraron playlists con ese nombre"
+        )
+
+    return resultados
+
+
+@router.get("/{nombre}", response_model=PlaylistID)
+def mostrar_playlist(nombre: str):
+
+    playlist = mostrar_playlist_db(nombre)
 
     if not playlist:
         raise HTTPException(
@@ -46,10 +69,10 @@ def mostrar_playlist(id: int):
     return playlist
 
 
-@router.patch("/{id}", response_model=PlaylistID)
-def actualizar_playlist(id: int, datos: PlaylistActualizar):
+@router.patch("/{nombre}", response_model=PlaylistID)
+def actualizar_playlist(nombre: str, datos: PlaylistActualizar):
 
-    playlist_existente = mostrar_playlist_db(id)
+    playlist_existente = mostrar_playlist_db(nombre)
 
     if not playlist_existente:
         raise HTTPException(
@@ -62,13 +85,13 @@ def actualizar_playlist(id: int, datos: PlaylistActualizar):
         exclude_none=True
     )
 
-    return actualizar_playlist_db(id, cambios)
+    return actualizar_playlist_db(nombre, cambios)
 
 
-@router.delete("/{id}", status_code=status.HTTP_204_NO_CONTENT)
-def eliminar_playlist(id: int):
+@router.delete("/{nombre}", status_code=status.HTTP_204_NO_CONTENT)
+def eliminar_playlist(nombre: str):
 
-    eliminado = eliminar_playlist_db(id)
+    eliminado = eliminar_playlist_db(nombre)
 
     if not eliminado:
         raise HTTPException(
@@ -79,13 +102,15 @@ def eliminar_playlist(id: int):
     return None
 
 
-@router.post("/{playlist_id}/canciones/{cancion_id}",
-             status_code=status.HTTP_201_CREATED)
-def agregar_cancion(playlist_id: int, cancion_id: int):
+@router.post("/{nombre_playlist}/canciones/{titulo_cancion}")
+def agregar_cancion(
+    nombre_playlist: str,
+    titulo_cancion: str
+):
 
     resultado = agregar_cancion_playlist_db(
-        playlist_id,
-        cancion_id
+        nombre_playlist,
+        titulo_cancion
     )
 
     if not resultado:
@@ -94,30 +119,37 @@ def agregar_cancion(playlist_id: int, cancion_id: int):
             detail="Playlist o canción no encontrada, o la canción ya está agregada"
         )
 
-    return {"mensaje": "Canción agregada a la playlist correctamente"}
+    return {
+        "mensaje": "Canción agregada a la playlist correctamente"
+    }
 
 
-@router.delete("/{playlist_id}/canciones/{cancion_id}")
-def quitar_cancion(playlist_id: int, cancion_id: int):
+@router.delete("/{nombre_playlist}/canciones/{titulo_cancion}")
+def quitar_cancion(
+    nombre_playlist: str,
+    titulo_cancion: str
+):
 
     resultado = quitar_cancion_playlist_db(
-        playlist_id,
-        cancion_id
+        nombre_playlist,
+        titulo_cancion
     )
 
     if not resultado:
         raise HTTPException(
             status_code=404,
-            detail="La canción no está en la playlist"
+            detail="Playlist o canción no encontrada, o la canción no está en la playlist"
         )
 
-    return {"mensaje": "Canción quitada de la playlist correctamente"}
+    return {
+        "mensaje": "Canción quitada de la playlist correctamente"
+    }
 
 
-@router.get("/{id}/canciones")
-def mostrar_canciones_playlist(id: int):
+@router.get("/{nombre}/canciones")
+def mostrar_canciones_playlist(nombre: str):
 
-    playlist = mostrar_playlist_db(id)
+    playlist = mostrar_playlist_db(nombre)
 
     if not playlist:
         raise HTTPException(
@@ -125,4 +157,4 @@ def mostrar_canciones_playlist(id: int):
             detail="Playlist no encontrada"
         )
 
-    return mostrar_canciones_playlist_db(id)
+    return mostrar_canciones_playlist_db(nombre)

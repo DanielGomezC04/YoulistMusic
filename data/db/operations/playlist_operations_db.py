@@ -29,20 +29,24 @@ def mostrar_playlists_db():
     return playlists
 
 
-def mostrar_playlist_db(playlist_id: int):
+def mostrar_playlist_db(nombre: str):
     session = Session(engine)
 
-    playlist = session.get(PlaylistID, playlist_id)
+    playlist = session.exec(
+        select(PlaylistID).where(PlaylistID.nombre == nombre)
+    ).first()
 
     session.close()
 
     return playlist
 
 
-def actualizar_playlist_db(playlist_id: int, cambios: dict):
+def actualizar_playlist_db(nombre: str, cambios: dict):
     session = Session(engine)
 
-    playlist = session.get(PlaylistID, playlist_id)
+    playlist = session.exec(
+        select(PlaylistID).where(PlaylistID.nombre == nombre)
+    ).first()
 
     if playlist:
         for campo, valor in cambios.items():
@@ -57,15 +61,17 @@ def actualizar_playlist_db(playlist_id: int, cambios: dict):
     return playlist
 
 
-def eliminar_playlist_db(playlist_id: int):
+def eliminar_playlist_db(nombre: str):
     session = Session(engine)
 
-    playlist = session.get(PlaylistID, playlist_id)
+    playlist = session.exec(
+        select(PlaylistID).where(PlaylistID.nombre == nombre)
+    ).first()
 
     if playlist:
         canciones = session.exec(
             select(PlaylistCancion).where(
-                PlaylistCancion.playlist_id == playlist_id
+                PlaylistCancion.playlist_id == playlist.id
             )
         ).all()
 
@@ -80,11 +86,16 @@ def eliminar_playlist_db(playlist_id: int):
     return playlist
 
 
-def agregar_cancion_playlist_db(playlist_id: int, cancion_id: int):
+def agregar_cancion_playlist_db(nombre_playlist: str, titulo_cancion: str):
     session = Session(engine)
 
-    playlist = session.get(PlaylistID, playlist_id)
-    cancion = session.get(CancionID, cancion_id)
+    playlist = session.exec(
+        select(PlaylistID).where(PlaylistID.nombre == nombre_playlist)
+    ).first()
+
+    cancion = session.exec(
+        select(CancionID).where(CancionID.titulo == titulo_cancion)
+    ).first()
 
     if not playlist or not cancion:
         session.close()
@@ -92,7 +103,7 @@ def agregar_cancion_playlist_db(playlist_id: int, cancion_id: int):
 
     relacion_existente = session.get(
         PlaylistCancion,
-        (playlist_id, cancion_id)
+        (playlist.id, cancion.id)
     )
 
     if relacion_existente:
@@ -100,8 +111,8 @@ def agregar_cancion_playlist_db(playlist_id: int, cancion_id: int):
         return None
 
     relacion = PlaylistCancion(
-        playlist_id=playlist_id,
-        cancion_id=cancion_id
+        playlist_id=playlist.id,
+        cancion_id=cancion.id
     )
 
     session.add(relacion)
@@ -111,12 +122,24 @@ def agregar_cancion_playlist_db(playlist_id: int, cancion_id: int):
     return relacion
 
 
-def quitar_cancion_playlist_db(playlist_id: int, cancion_id: int):
+def quitar_cancion_playlist_db(nombre_playlist: str, titulo_cancion: str):
     session = Session(engine)
+
+    playlist = session.exec(
+        select(PlaylistID).where(PlaylistID.nombre == nombre_playlist)
+    ).first()
+
+    cancion = session.exec(
+        select(CancionID).where(CancionID.titulo == titulo_cancion)
+    ).first()
+
+    if not playlist or not cancion:
+        session.close()
+        return None
 
     relacion = session.get(
         PlaylistCancion,
-        (playlist_id, cancion_id)
+        (playlist.id, cancion.id)
     )
 
     if relacion:
@@ -128,8 +151,16 @@ def quitar_cancion_playlist_db(playlist_id: int, cancion_id: int):
     return relacion
 
 
-def mostrar_canciones_playlist_db(playlist_id: int):
+def mostrar_canciones_playlist_db(nombre_playlist: str):
     session = Session(engine)
+
+    playlist = session.exec(
+        select(PlaylistID).where(PlaylistID.nombre == nombre_playlist)
+    ).first()
+
+    if not playlist:
+        session.close()
+        return []
 
     canciones = session.exec(
         select(CancionID)
@@ -137,7 +168,7 @@ def mostrar_canciones_playlist_db(playlist_id: int):
             PlaylistCancion,
             CancionID.id == PlaylistCancion.cancion_id
         )
-        .where(PlaylistCancion.playlist_id == playlist_id)
+        .where(PlaylistCancion.playlist_id == playlist.id)
     ).all()
 
     session.close()
