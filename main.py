@@ -1,11 +1,28 @@
-from fastapi import FastAPI
-from routers import artista, cancion, genero, usuario, playlist
 
-app = FastAPI(
-)
+from fastapi import FastAPI
+
+from routers import artista, cancion, usuario, playlist
+
+from models.artista import ArtistaID
+from models.cancion import CancionID
+from models.usuario import UsuarioID
+from models.playlist import PlaylistID, PlaylistCancion
+
+from data.db.db_connection import create_db_tables
+
+
+app = FastAPI()
+
+
+@app.on_event("startup")
+def iniciar_aplicacion():
+    create_db_tables()
+
+
 @app.get("/")
 def inicio():
     return {"mensaje": "Bienvenido a YoulistMusic"}
+
 
 app.include_router(
     usuario.router,
@@ -26,13 +43,7 @@ app.include_router(
 )
 
 app.include_router(
-    genero.router,
-    prefix="/generos",
-    tags=["Géneros"]
-)
-app.include_router(
     playlist.router,
     prefix="/playlists",
     tags=["Playlists"]
 )
-
