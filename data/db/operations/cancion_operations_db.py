@@ -28,20 +28,24 @@ def mostrar_canciones_db():
     return canciones
 
 
-def mostrar_cancion_db(cancion_id: int):
+def mostrar_cancion_db(titulo: str):
     session = Session(engine)
 
-    cancion = session.get(CancionID, cancion_id)
+    cancion = session.exec(
+        select(CancionID).where(CancionID.titulo == titulo)
+    ).first()
 
     session.close()
 
     return cancion
 
 
-def actualizar_cancion_db(cancion_id: int, cambios: dict):
+def actualizar_cancion_db(titulo: str, cambios: dict):
     session = Session(engine)
 
-    cancion = session.get(CancionID, cancion_id)
+    cancion = session.exec(
+        select(CancionID).where(CancionID.titulo == titulo)
+    ).first()
 
     if cancion:
         for campo, valor in cambios.items():
@@ -56,10 +60,12 @@ def actualizar_cancion_db(cancion_id: int, cambios: dict):
     return cancion
 
 
-def eliminar_cancion_db(cancion_id: int):
+def eliminar_cancion_db(titulo: str):
     session = Session(engine)
 
-    cancion = session.get(CancionID, cancion_id)
+    cancion = session.exec(
+        select(CancionID).where(CancionID.titulo == titulo)
+    ).first()
 
     if cancion:
         session.delete(cancion)

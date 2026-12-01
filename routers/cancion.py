@@ -16,7 +16,7 @@ from data.db.operations.cancion_operations_db import (
 )
 
 from data.db.operations.artista_operations_db import (
-    mostrar_artista_db
+    mostrar_artistas_db
 )
 
 
@@ -30,7 +30,12 @@ router = APIRouter()
 )
 def crear_cancion(nueva_cancion: CancionBase):
 
-    artista = mostrar_artista_db(nueva_cancion.artista_id)
+    artistas = mostrar_artistas_db()
+
+    artista = next(
+        (a for a in artistas if a.id == nueva_cancion.artista_id),
+        None
+    )
 
     if not artista:
         raise HTTPException(
@@ -46,10 +51,29 @@ def mostrar_canciones():
     return mostrar_canciones_db()
 
 
-@router.get("/{id}", response_model=CancionID)
-def mostrar_cancion(id: int):
+@router.get("/buscar/{titulo}")
+def buscar_cancion_por_titulo(titulo: str):
 
-    cancion = mostrar_cancion_db(id)
+    canciones = mostrar_canciones_db()
+
+    resultados = [
+        cancion for cancion in canciones
+        if titulo.lower() in cancion.titulo.lower()
+    ]
+
+    if not resultados:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No se encontraron canciones con ese título"
+        )
+
+    return resultados
+
+
+@router.get("/{titulo}", response_model=CancionID)
+def mostrar_cancion(titulo: str):
+
+    cancion = mostrar_cancion_db(titulo)
 
     if not cancion:
         raise HTTPException(
@@ -60,10 +84,10 @@ def mostrar_cancion(id: int):
     return cancion
 
 
-@router.patch("/{id}", response_model=CancionID)
-def actualizar_cancion(id: int, datos: CancionActualizar):
+@router.patch("/{titulo}", response_model=CancionID)
+def actualizar_cancion(titulo: str, datos: CancionActualizar):
 
-    cancion_existente = mostrar_cancion_db(id)
+    cancion_existente = mostrar_cancion_db(titulo)
 
     if not cancion_existente:
         raise HTTPException(
@@ -78,7 +102,12 @@ def actualizar_cancion(id: int, datos: CancionActualizar):
 
     if "artista_id" in cambios:
 
-        artista = mostrar_artista_db(cambios["artista_id"])
+        artistas = mostrar_artistas_db()
+
+        artista = next(
+            (a for a in artistas if a.id == cambios["artista_id"]),
+            None
+        )
 
         if not artista:
             raise HTTPException(
@@ -86,13 +115,13 @@ def actualizar_cancion(id: int, datos: CancionActualizar):
                 detail="Artista no encontrado"
             )
 
-    return actualizar_cancion_db(id, cambios)
+    return actualizar_cancion_db(titulo, cambios)
 
 
-@router.delete("/{id}", status_code=status.HTTP_204_NO_CONTENT)
-def eliminar_cancion(id: int):
+@router.delete("/{titulo}", status_code=status.HTTP_204_NO_CONTENT)
+def eliminar_cancion(titulo: str):
 
-    eliminado = eliminar_cancion_db(id)
+    eliminado = eliminar_cancion_db(titulo)
 
     if not eliminado:
         raise HTTPException(
