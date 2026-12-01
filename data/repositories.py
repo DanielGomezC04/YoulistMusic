@@ -7,7 +7,8 @@ artistas_csv = CSVStorage(
 
 canciones_csv = CSVStorage(
     "canciones.csv",
-    ["titulo", "duracion", "portada_url"]
+    ["titulo", "duracion", "artista_id", "portada_url"]
+)
 )
 
 generos_csv = CSVStorage(
