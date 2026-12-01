@@ -1,0 +1,214 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>YoulistMusic | Inicio</title>
+
+    <!-- Bulma -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css">
+
+    <!-- CSS propio -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', path='css/styles.css') }}">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar barra-navegacion" role="navigation">
+
+        <div class="navbar-brand">
+            <a class="navbar-item logo" href="/">
+                Youlist<span>Music</span>
+            </a>
+        </div>
+
+        <div class="navbar-menu is-active">
+            <div class="navbar-end">
+                <div class="navbar-item">
+                    <span class="tag estado">
+                        TU BIBLIOTECA MUSICAL
+                    </span>
+                </div>
+            </div>
+        </div>
+
+    </nav>
+
+    <div class="columns is-gapless">
+
+        <!-- SIDEBAR -->
+        <aside class="column is-2 menu-lateral">
+
+            <p class="menu-label">GENERAL</p>
+
+            <ul class="menu-list">
+
+                <li>
+                    <a href="/" class="is-active">
+                        <span>⌂</span> Inicio
+                    </a>
+                </li>
+
+                <li>
+                    <a href="/biblioteca/canciones">
+                        <span>♫</span> Canciones
+                    </a>
+                </li>
+
+                <li>
+                    <a href="/artistas/">
+                        <span>♙</span> Artistas
+                    </a>
+                </li>
+
+                <li>
+                    <a href="/playlists/">
+                        <span>▤</span> Playlists
+                    </a>
+                </li>
+
+                <li>
+                    <a href="/usuarios/">
+                        <span>♧</span> Usuarios
+                    </a>
+                </li>
+
+            </ul>
+
+            <div class="mensaje-lateral">
+                <p>Tu música.</p>
+                <p>Tu colección.</p>
+                <span>YoulistMusic © 2026</span>
+            </div>
+
+        </aside>
+
+        <!-- CONTENIDO PRINCIPAL -->
+        <main class="column contenido-principal">
+
+            <section class="section">
+
+                <!-- BIENVENIDA -->
+                <div class="bloque-bienvenida">
+
+                    <p class="texto-rojo">
+                        BIENVENIDO A TU ESPACIO MUSICAL
+                    </p>
+
+                    <h1 class="title is-2">
+                        Organiza tu mundo musical.
+                    </h1>
+
+                    <p class="subtitle is-6">
+                        Administra tus canciones, artistas y playlists
+                        desde un solo lugar.
+                    </p>
+
+                    <a href="/biblioteca/canciones"
+                       class="button boton-rojo">
+                        Explorar canciones
+                    </a>
+
+                </div>
+
+                <!-- ESTADÍSTICAS -->
+                <div class="columns mt-5">
+
+                    <div class="column">
+                        <div class="card tarjeta-estadistica">
+                            <div class="card-content">
+                                <p class="heading">COLECCIÓN</p>
+                                <p class="title is-4">Canciones</p>
+                                <p class="icono-tarjeta">♫</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="column">
+                        <div class="card tarjeta-estadistica">
+                            <div class="card-content">
+                                <p class="heading">BIBLIOTECA</p>
+                                <p class="title is-4">Artistas</p>
+                                <p class="icono-tarjeta">♙</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="column">
+                        <div class="card tarjeta-estadistica">
+                            <div class="card-content">
+                                <p class="heading">ORGANIZACIÓN</p>
+                                <p class="title is-4">Playlists</p>
+                                <p class="icono-tarjeta">▤</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- EXPLORAR -->
+                <div class="mt-6">
+
+                    <h2 class="title is-4 titulo-seccion">
+                        Explora YoulistMusic
+                    </h2>
+
+                    <div class="columns">
+
+                        <div class="column">
+                            <a href="/biblioteca/canciones"
+                               class="card tarjeta-explorar">
+                                <div class="card-content">
+                                    <span class="icono-grande">♫</span>
+                                    <h3 class="title is-5">Canciones</h3>
+                                    <p>Administra tu colección musical.</p>
+                                </div>
+                            </a>
+                        </div>
+
+                        <div class="column">
+                            <a href="/artistas/"
+                               class="card tarjeta-explorar">
+                                <div class="card-content">
+                                    <span class="icono-grande">♙</span>
+                                    <h3 class="title is-5">Artistas</h3>
+                                    <p>Consulta todos tus artistas.</p>
+                                </div>
+                            </a>
+                        </div>
+
+                        <div class="column">
+                            <a href="/playlists/"
+                               class="card tarjeta-explorar">
+                                <div class="card-content">
+                                    <span class="icono-grande">▤</span>
+                                    <h3 class="title is-5">Playlists</h3>
+                                    <p>Organiza canciones en listas.</p>
+                                </div>
+                            </a>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- FOOTER -->
+            <footer class="footer pie-pagina">
+                <div class="content has-text-centered">
+                    <p>YoulistMusic © 2026 · Tu mundo musical</p>
+                </div>
+            </footer>
+
+        </main>
+
+    </div>
+
+</body>
+</html>
