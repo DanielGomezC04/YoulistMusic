@@ -1,11 +1,13 @@
 
-from fastapi import APIRouter, status, HTTPException
+from fastapi import APIRouter, status, HTTPException, UploadFile, File, Form
 
 from models.cancion import (
     CancionBase,
     CancionID,
     CancionActualizar
 )
+
+from data.db.image_storage import subir_imagen
 
 from data.db.operations.cancion_operations_db import (
     crear_cancion_db,
@@ -28,12 +30,19 @@ router = APIRouter()
     status_code=status.HTTP_201_CREATED,
     response_model=CancionID
 )
-def crear_cancion(nueva_cancion: CancionBase):
+def crear_cancion(
+    titulo: str = Form(...),
+    duracion: int = Form(...),
+    artista_id: int = Form(...),
+    genero: str = Form(...),
+    portada_url: str = Form(None),
+    archivo: UploadFile = File(None)
+):
 
     artistas = mostrar_artistas_db()
 
     artista = next(
-        (a for a in artistas if a.id == nueva_cancion.artista_id),
+        (a for a in artistas if a.id == artista_id),
         None
     )
 
@@ -42,6 +51,23 @@ def crear_cancion(nueva_cancion: CancionBase):
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Artista no encontrado"
         )
+
+    if archivo and portada_url:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Debes enviar una portada por archivo o por URL, no ambas"
+        )
+
+    if archivo:
+        portada_url = subir_imagen(archivo, "canciones")
+
+    nueva_cancion = CancionBase(
+        titulo=titulo,
+        duracion=duracion,
+        artista_id=artista_id,
+        genero=genero,
+        portada_url=portada_url
+    )
 
     return crear_cancion_db(nueva_cancion)
 
