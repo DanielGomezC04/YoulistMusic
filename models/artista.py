@@ -1,3 +1,4 @@
+
 from typing import Optional
 from sqlmodel import Field, SQLModel
 
@@ -13,3 +14,9 @@ class ArtistaID(ArtistaBase, table=True):
         default=None,
         primary_key=True
     )
+
+
+class ArtistaActualizar(SQLModel):
+    nombre: Optional[str] = None
+    biografia: Optional[str] = None
+    imagen_url: Optional[str] = None

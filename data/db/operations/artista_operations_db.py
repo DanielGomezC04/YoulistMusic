@@ -28,20 +28,24 @@ def mostrar_artistas_db():
     return artistas
 
 
-def mostrar_artista_db(artista_id: int):
+def mostrar_artista_db(nombre: str):
     session = Session(engine)
 
-    artista = session.get(ArtistaID, artista_id)
+    artista = session.exec(
+        select(ArtistaID).where(ArtistaID.nombre == nombre)
+    ).first()
 
     session.close()
 
     return artista
 
 
-def actualizar_artista_db(artista_id: int, cambios: dict):
+def actualizar_artista_db(nombre: str, cambios: dict):
     session = Session(engine)
 
-    artista = session.get(ArtistaID, artista_id)
+    artista = session.exec(
+        select(ArtistaID).where(ArtistaID.nombre == nombre)
+    ).first()
 
     if artista:
         for campo, valor in cambios.items():
@@ -56,10 +60,12 @@ def actualizar_artista_db(artista_id: int, cambios: dict):
     return artista
 
 
-def eliminar_artista_db(artista_id: int):
+def eliminar_artista_db(nombre: str):
     session = Session(engine)
 
-    artista = session.get(ArtistaID, artista_id)
+    artista = session.exec(
+        select(ArtistaID).where(ArtistaID.nombre == nombre)
+    ).first()
 
     if artista:
         session.delete(artista)

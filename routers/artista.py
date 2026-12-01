@@ -1,7 +1,7 @@
 
 from fastapi import APIRouter, status, HTTPException
 
-from models.artista import ArtistaBase, ArtistaID
+from models.artista import ArtistaBase, ArtistaID, ArtistaActualizar
 from data.db.operations.artista_operations_db import (
     crear_artista_db,
     mostrar_artistas_db,
@@ -50,13 +50,28 @@ def buscar_artista_por_nombre(nombre: str):
     return resultados
 
 
+@router.get("/{nombre}", response_model=ArtistaID)
+def mostrar_artista(nombre: str):
+    artista = mostrar_artista_db(nombre)
+
+    if not artista:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Artista no encontrado"
+        )
+
+    return artista
+
+
 @router.patch(
-    "/{id}",
+    "/{nombre}",
     status_code=status.HTTP_200_OK,
     response_model=ArtistaID
 )
-def actualizar_artista(id: int, datos: dict):
-    artista = actualizar_artista_db(id, datos)
+def actualizar_artista(nombre: str, datos: ArtistaActualizar):
+    cambios = datos.model_dump(exclude_unset=True)
+
+    artista = actualizar_artista_db(nombre, cambios)
 
     if not artista:
         raise HTTPException(
@@ -68,11 +83,11 @@ def actualizar_artista(id: int, datos: dict):
 
 
 @router.delete(
-    "/{id}",
+    "/{nombre}",
     status_code=status.HTTP_204_NO_CONTENT
 )
-def eliminar_artista(id: int):
-    eliminado = eliminar_artista_db(id)
+def eliminar_artista(nombre: str):
+    eliminado = eliminar_artista_db(nombre)
 
     if not eliminado:
         raise HTTPException(
