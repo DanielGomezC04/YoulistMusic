@@ -1,10 +1,24 @@
+
 from fastapi import APIRouter, status, HTTPException
-from data.repositories import canciones_csv, artistas_csv
+
 from models.cancion import (
     CancionBase,
     CancionID,
     CancionActualizar
 )
+
+from data.db.operations.cancion_operations_db import (
+    crear_cancion_db,
+    mostrar_canciones_db,
+    mostrar_cancion_db,
+    actualizar_cancion_db,
+    eliminar_cancion_db
+)
+
+from data.db.operations.artista_operations_db import (
+    mostrar_artista_db
+)
+
 
 router = APIRouter()
 
@@ -16,7 +30,7 @@ router = APIRouter()
 )
 def crear_cancion(nueva_cancion: CancionBase):
 
-    artista = artistas_csv.obtener_por_id(nueva_cancion.artista_id)
+    artista = mostrar_artista_db(nueva_cancion.artista_id)
 
     if not artista:
         raise HTTPException(
@@ -24,24 +38,18 @@ def crear_cancion(nueva_cancion: CancionBase):
             detail="Artista no encontrado"
         )
 
-    datos = nueva_cancion.model_dump(mode="json")
-    datos["duracion"] = str(datos["duracion"])
-    datos["artista_id"] = str(datos["artista_id"])
-
-    cancion = canciones_csv.crear(datos)
-
-    return cancion
+    return crear_cancion_db(nueva_cancion)
 
 
 @router.get("/", response_model=list[CancionID])
 def mostrar_canciones():
-    return canciones_csv.obtener_todos()
+    return mostrar_canciones_db()
 
 
 @router.get("/{id}", response_model=CancionID)
 def mostrar_cancion(id: int):
 
-    cancion = canciones_csv.obtener_por_id(id)
+    cancion = mostrar_cancion_db(id)
 
     if not cancion:
         raise HTTPException(
@@ -55,7 +63,7 @@ def mostrar_cancion(id: int):
 @router.patch("/{id}", response_model=CancionID)
 def actualizar_cancion(id: int, datos: CancionActualizar):
 
-    cancion_existente = canciones_csv.obtener_por_id(id)
+    cancion_existente = mostrar_cancion_db(id)
 
     if not cancion_existente:
         raise HTTPException(
@@ -64,14 +72,13 @@ def actualizar_cancion(id: int, datos: CancionActualizar):
         )
 
     cambios = datos.model_dump(
-        mode="json",
         exclude_unset=True,
         exclude_none=True
     )
 
     if "artista_id" in cambios:
 
-        artista = artistas_csv.obtener_por_id(cambios["artista_id"])
+        artista = mostrar_artista_db(cambios["artista_id"])
 
         if not artista:
             raise HTTPException(
@@ -79,20 +86,13 @@ def actualizar_cancion(id: int, datos: CancionActualizar):
                 detail="Artista no encontrado"
             )
 
-        cambios["artista_id"] = str(cambios["artista_id"])
-
-    if "duracion" in cambios:
-        cambios["duracion"] = str(cambios["duracion"])
-
-    cancion = canciones_csv.actualizar(id, cambios)
-
-    return cancion
+    return actualizar_cancion_db(id, cambios)
 
 
 @router.delete("/{id}", status_code=status.HTTP_204_NO_CONTENT)
 def eliminar_cancion(id: int):
 
-    eliminado = canciones_csv.eliminar(id)
+    eliminado = eliminar_cancion_db(id)
 
     if not eliminado:
         raise HTTPException(
