@@ -1,0 +1,203 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>YoulistMusic | Artistas</title>
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', path='css/styles.css') }}">
+</head>
+
+<body>
+
+    <nav class="navbar barra-navegacion">
+        <div class="navbar-brand">
+            <a class="navbar-item logo" href="/">
+                Youlist<span>Music</span>
+            </a>
+        </div>
+
+        <div class="navbar-menu is-active">
+            <div class="navbar-end">
+                <div class="navbar-item">
+                    <span class="tag estado">TU BIBLIOTECA MUSICAL</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="columns is-gapless">
+
+        <aside class="column is-2 menu-lateral">
+
+            <p class="menu-label">GENERAL</p>
+
+            <ul class="menu-list">
+                <li><a href="/">⌂ Inicio</a></li>
+                <li><a href="/biblioteca/canciones">♫ Canciones</a></li>
+                <li><a href="/biblioteca/artistas" class="is-active">♙ Artistas</a></li>
+                <li><a href="/biblioteca/playlists">▤ Playlists</a></li>
+                <li><a href="/biblioteca/usuarios">♧ Usuarios</a></li>
+            </ul>
+
+            <div class="mensaje-lateral">
+                <p>Tu música.</p>
+                <p>Tu colección.</p>
+                <span>YoulistMusic © 2026</span>
+            </div>
+
+        </aside>
+
+        <main class="column contenido-principal">
+
+            <section class="section">
+
+                <div class="level">
+                    <div class="level-left">
+                        <div>
+                            <p class="texto-rojo">BIBLIOTECA MUSICAL</p>
+
+                            <h1 class="title is-3 has-text-white">
+                                Artistas
+                            </h1>
+
+                            <p class="has-text-grey">
+                                Administra y consulta los artistas de tu colección.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="level-right">
+                        <button class="button boton-rojo"
+                                onclick="document.getElementById('formulario').classList.toggle('is-hidden')">
+                            + Agregar artista
+                        </button>
+                    </div>
+                </div>
+
+                <!-- FORMULARIO -->
+                <div id="formulario" class="box tarjeta-estadistica is-hidden">
+
+                    <h2 class="title is-5 has-text-white">
+                        Registrar artista
+                    </h2>
+
+                    <form action="/artistas/"
+                          method="POST"
+                          enctype="multipart/form-data">
+
+                        <div class="field">
+                            <label class="label has-text-white">Nombre</label>
+                            <input class="input"
+                                   type="text"
+                                   name="nombre"
+                                   required>
+                        </div>
+
+                        <div class="field">
+                            <label class="label has-text-white">Biografía</label>
+                            <textarea class="textarea"
+                                      name="biografia"
+                                      placeholder="Escribe una breve biografía"></textarea>
+                        </div>
+
+                        <div class="field">
+                            <label class="label has-text-white">Imagen del artista</label>
+                            <input class="input"
+                                   type="file"
+                                   name="archivo"
+                                   accept="image/*">
+                        </div>
+
+                        <button type="submit" class="button boton-rojo">
+                            Guardar artista
+                        </button>
+
+                    </form>
+                </div>
+
+                <!-- BUSCADOR -->
+                <div class="field mt-5">
+                    <label class="label has-text-white">Buscar artista</label>
+
+                    <input id="buscador"
+                           class="input"
+                           type="text"
+                           placeholder="Escribe el nombre de un artista...">
+                </div>
+
+                <!-- LISTA DE ARTISTAS -->
+                <div class="columns is-multiline mt-4" id="lista-artistas">
+
+                    {% for artista in artistas %}
+
+                    <div class="column is-4 tarjeta-artista">
+
+                        <div class="box tarjeta-estadistica">
+
+                            <div class="has-text-centered">
+
+                                {% if artista.imagen_url %}
+                                <img src="{{ artista.imagen_url }}"
+                                     alt="{{ artista.nombre }}"
+                                     class="portada-cancion">
+                                {% else %}
+                                <div class="has-text-grey">
+                                    Sin imagen
+                                </div>
+                                {% endif %}
+
+                                <h2 class="title is-5 has-text-white mt-3">
+                                    {{ artista.nombre }}
+                                </h2>
+
+                            </div>
+
+                            <p class="has-text-grey mt-3">
+                                {{ artista.biografia or "Sin biografía registrada." }}
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    {% else %}
+
+                    <div class="column is-12">
+                        <p class="has-text-grey has-text-centered">
+                            No hay artistas registrados.
+                        </p>
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script>
+        const buscador = document.getElementById("buscador");
+
+        buscador.addEventListener("input", function () {
+            const texto = this.value.toLowerCase();
+
+            document.querySelectorAll(".tarjeta-artista").forEach(tarjeta => {
+                tarjeta.style.display = tarjeta.textContent.toLowerCase().includes(texto)
+                    ? ""
+                    : "none";
+            });
+        });
+    </script>
+
+</body>
+</html>
