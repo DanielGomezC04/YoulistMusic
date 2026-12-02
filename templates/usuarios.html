@@ -81,7 +81,8 @@
                     </div>
                 </div>
 
-                <!-- FORMULARIO -->
+                <!-- FORMULARIO PARA AGREGAR -->
+
                 <div id="formulario" class="box tarjeta-estadistica is-hidden">
 
                     <h2 class="title is-5 has-text-white">
@@ -123,6 +124,7 @@
                 </div>
 
                 <!-- BUSCADOR -->
+
                 <div class="field mt-5">
                     <label class="label has-text-white">
                         Buscar usuario
@@ -135,6 +137,7 @@
                 </div>
 
                 <!-- TABLA DE USUARIOS -->
+
                 <div class="table-container mt-5">
 
                     <table class="table is-fullwidth tabla-musica">
@@ -145,6 +148,7 @@
                                 <th>Nombre</th>
                                 <th>Correo electrónico</th>
                                 <th>Estado</th>
+                                <th>Acciones</th>
                             </tr>
                         </thead>
 
@@ -164,12 +168,30 @@
                                         {{ usuario.estado }}
                                     </span>
                                 </td>
+
+                                <td>
+                                    <div class="buttons">
+
+                                        <button class="button is-small is-info boton-editar"
+                                                data-id="{{ usuario.id }}"
+                                                data-nombre="{{ usuario.nombre }}"
+                                                data-correo="{{ usuario.correo }}">
+                                            Editar
+                                        </button>
+
+                                        <button class="button is-small is-danger boton-eliminar"
+                                                data-id="{{ usuario.id }}">
+                                            Eliminar
+                                        </button>
+
+                                    </div>
+                                </td>
                             </tr>
 
                             {% else %}
 
                             <tr>
-                                <td colspan="4" class="has-text-centered">
+                                <td colspan="5" class="has-text-centered">
                                     No hay usuarios registrados.
                                 </td>
                             </tr>
@@ -189,17 +211,125 @@
     </div>
 
     <script>
+
+        // BUSCADOR DE USUARIOS
+
         const buscador = document.getElementById("buscador");
 
         buscador.addEventListener("input", function () {
+
             const texto = this.value.toLowerCase();
 
             document.querySelectorAll("#lista-usuarios tr").forEach(fila => {
+
                 fila.style.display = fila.textContent.toLowerCase().includes(texto)
                     ? ""
                     : "none";
+
             });
+
         });
+
+
+        // EDITAR USUARIO
+
+        document.querySelectorAll(".boton-editar").forEach(boton => {
+
+            boton.addEventListener("click", async function () {
+
+                const id = this.dataset.id;
+                const nombreActual = this.dataset.nombre;
+                const correoActual = this.dataset.correo;
+
+                const nuevoNombre = prompt("Nuevo nombre:", nombreActual);
+
+                if (nuevoNombre === null) {
+                    return;
+                }
+
+                if (nuevoNombre.trim() === "") {
+                    alert("El nombre no puede estar vacío.");
+                    return;
+                }
+
+                const nuevoCorreo = prompt("Nuevo correo electrónico:", correoActual);
+
+                if (nuevoCorreo === null) {
+                    return;
+                }
+
+                if (nuevoCorreo.trim() === "") {
+                    alert("El correo no puede estar vacío.");
+                    return;
+                }
+
+                try {
+
+                    const respuesta = await fetch(`/usuarios/${id}`, {
+                        method: "PATCH",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            nombre: nuevoNombre.trim(),
+                            correo: nuevoCorreo.trim()
+                        })
+                    });
+
+                    if (respuesta.ok) {
+                        alert("Usuario actualizado correctamente.");
+                        location.reload();
+                    } else {
+                        const error = await respuesta.json();
+                        alert("No se pudo actualizar: " + (error.detail || "Error desconocido"));
+                    }
+
+                } catch (error) {
+                    alert("Error al conectar con el servidor.");
+                }
+
+            });
+
+        });
+
+
+        // ELIMINAR USUARIO
+
+        document.querySelectorAll(".boton-eliminar").forEach(boton => {
+
+            boton.addEventListener("click", async function () {
+
+                const id = this.dataset.id;
+
+                const confirmar = confirm(
+                    "¿Estás seguro de que deseas eliminar este usuario?"
+                );
+
+                if (!confirmar) {
+                    return;
+                }
+
+                try {
+
+                    const respuesta = await fetch(`/usuarios/${id}`, {
+                        method: "DELETE"
+                    });
+
+                    if (respuesta.ok) {
+                        alert("Usuario desactivado correctamente.");
+                        location.reload();
+                    } else {
+                        alert("No se pudo eliminar el usuario.");
+                    }
+
+                } catch (error) {
+                    alert("Error al conectar con el servidor.");
+                }
+
+            });
+
+        });
+
     </script>
 
 </body>

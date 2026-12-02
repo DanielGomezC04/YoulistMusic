@@ -81,14 +81,15 @@
                     </div>
                 </div>
 
-                <!-- FORMULARIO -->
+                <!-- FORMULARIO PARA CREAR -->
+
                 <div id="formulario" class="box tarjeta-estadistica is-hidden">
 
                     <h2 class="title is-5 has-text-white">
-                        Crear playlist
+                        Nueva playlist
                     </h2>
 
-                    <form action="/playlists/" method="POST">
+                    <form id="formulario-playlist">
 
                         <div class="field">
                             <label class="label has-text-white">
@@ -121,6 +122,7 @@
                 </div>
 
                 <!-- BUSCADOR -->
+
                 <div class="field mt-5">
                     <label class="label has-text-white">
                         Buscar playlist
@@ -132,7 +134,8 @@
                            placeholder="Escribe el nombre de una playlist...">
                 </div>
 
-                <!-- LISTA DE PLAYLISTS -->
+                <!-- LISTADO DE PLAYLISTS -->
+
                 <div class="columns is-multiline mt-4" id="lista-playlists">
 
                     {% for playlist in playlists %}
@@ -141,13 +144,34 @@
 
                         <div class="box tarjeta-estadistica">
 
-                            <h2 class="title is-5 has-text-white">
-                                ▤ {{ playlist.nombre }}
+                            <p class="texto-rojo">PLAYLIST</p>
+
+                            <h2 class="title is-4 has-text-white nombre-playlist">
+                                {{ playlist.nombre }}
                             </h2>
 
-                            <p class="has-text-grey">
-                                {{ playlist.descripcion or "Sin descripción." }}
+                            <p class="has-text-grey descripcion-playlist">
+                                {% if not playlist.descripcion or playlist.descripcion|lower == "string" %}
+                                    No hay descripción
+                                {% else %}
+                                    {{ playlist.descripcion }}
+                                {% endif %}
                             </p>
+
+                            <div class="buttons mt-4">
+
+                                <button class="button is-small is-info boton-editar"
+                                        data-nombre="{{ playlist.nombre }}"
+                                        data-descripcion="{{ playlist.descripcion or '' }}">
+                                    Editar
+                                </button>
+
+                                <button class="button is-small is-danger boton-eliminar"
+                                        data-nombre="{{ playlist.nombre }}">
+                                    Eliminar
+                                </button>
+
+                            </div>
 
                         </div>
 
@@ -156,8 +180,8 @@
                     {% else %}
 
                     <div class="column is-12">
-                        <p class="has-text-grey has-text-centered">
-                            No hay playlists registradas.
+                        <p class="has-text-grey">
+                            Todavía no hay playlists registradas.
                         </p>
                     </div>
 
@@ -172,17 +196,159 @@
     </div>
 
     <script>
-        const buscador = document.getElementById("buscador");
 
-        buscador.addEventListener("input", function () {
-            const texto = this.value.toLowerCase();
+        // CREAR PLAYLIST
 
-            document.querySelectorAll(".tarjeta-playlist").forEach(tarjeta => {
-                tarjeta.style.display = tarjeta.textContent.toLowerCase().includes(texto)
-                    ? ""
-                    : "none";
+        document.getElementById("formulario-playlist")
+            .addEventListener("submit", async function(event) {
+
+                event.preventDefault();
+
+                const datos = new FormData(this);
+
+                try {
+
+                    const respuesta = await fetch("/playlists/", {
+                        method: "POST",
+                        body: datos
+                    });
+
+                    if (respuesta.ok) {
+                        alert("Playlist creada correctamente.");
+                        location.reload();
+                    } else {
+                        const error = await respuesta.json();
+                        alert("No se pudo crear: " + (error.detail || "Error desconocido"));
+                    }
+
+                } catch (error) {
+                    alert("Error al conectar con el servidor.");
+                }
+
             });
+
+
+        // BUSCAR PLAYLISTS
+
+        document.getElementById("buscador")
+            .addEventListener("input", function() {
+
+                const texto = this.value.toLowerCase();
+
+                document.querySelectorAll(".tarjeta-playlist").forEach(tarjeta => {
+
+                    const nombre = tarjeta.querySelector(".nombre-playlist")
+                        .textContent.toLowerCase();
+
+                    tarjeta.style.display = nombre.includes(texto) ? "" : "none";
+
+                });
+
+            });
+
+
+        // EDITAR PLAYLIST
+
+        document.querySelectorAll(".boton-editar").forEach(boton => {
+
+            boton.addEventListener("click", async function() {
+
+                const nombreActual = this.dataset.nombre;
+                const descripcionActual = this.dataset.descripcion;
+
+                const nuevoNombre = prompt("Nuevo nombre:", nombreActual);
+
+                if (nuevoNombre === null) {
+                    return;
+                }
+
+                if (nuevoNombre.trim() === "") {
+                    alert("El nombre no puede estar vacío.");
+                    return;
+                }
+
+                const nuevaDescripcion = prompt(
+                    "Nueva descripción:",
+                    descripcionActual
+                );
+
+                if (nuevaDescripcion === null) {
+                    return;
+                }
+
+                try {
+
+                    const respuesta = await fetch(
+                        `/playlists/${encodeURIComponent(nombreActual)}`,
+                        {
+                            method: "PATCH",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify({
+                                nombre: nuevoNombre.trim(),
+                                descripcion: nuevaDescripcion.trim()
+                            })
+                        }
+                    );
+
+                    if (respuesta.ok) {
+                        alert("Playlist actualizada correctamente.");
+                        location.reload();
+                    } else {
+                        const error = await respuesta.json();
+                        alert("No se pudo actualizar: " + (error.detail || "Error desconocido"));
+                    }
+
+                } catch (error) {
+                    alert("Error al conectar con el servidor.");
+                }
+
+            });
+
         });
+
+
+        // ELIMINAR PLAYLIST
+
+        document.querySelectorAll(".boton-eliminar").forEach(boton => {
+
+            boton.addEventListener("click", async function() {
+
+                const nombre = this.dataset.nombre;
+
+                const confirmar = confirm(
+                    `¿Estás seguro de eliminar la playlist "${nombre}"?`
+                );
+
+                if (!confirmar) {
+                    return;
+                }
+
+                try {
+
+                    const respuesta = await fetch(
+                        `/playlists/${encodeURIComponent(nombre)}`,
+                        {
+                            method: "DELETE"
+                        }
+                    );
+
+                    if (respuesta.ok) {
+                        alert("Playlist eliminada correctamente.");
+                        location.reload();
+                    } else {
+                        alert("No se pudo eliminar la playlist.");
+                    }
+
+                } catch (error) {
+                    alert("Error al conectar con el servidor.");
+                }
+
+            });
+
+        });
+
     </script>
 
 </body>

@@ -7,11 +7,9 @@
 
     <title>YoulistMusic | Inicio</title>
 
-    <!-- Bulma -->
     <link rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css">
 
-    <!-- CSS propio -->
     <link rel="stylesheet"
           href="{{ url_for('static', path='css/styles.css') }}">
 </head>
@@ -19,6 +17,7 @@
 <body>
 
     <!-- NAVBAR -->
+
     <nav class="navbar barra-navegacion" role="navigation">
 
         <div class="navbar-brand">
@@ -41,7 +40,8 @@
 
     <div class="columns is-gapless">
 
-        <!-- SIDEBAR -->
+        <!-- MENÚ LATERAL -->
+
         <aside class="column is-2 menu-lateral">
 
             <p class="menu-label">GENERAL</p>
@@ -61,19 +61,19 @@
                 </li>
 
                 <li>
-                    <a href="/artistas/">
+                    <a href="/biblioteca/artistas">
                         <span>♙</span> Artistas
                     </a>
                 </li>
 
                 <li>
-                    <a href="/playlists/">
+                    <a href="/biblioteca/playlists">
                         <span>▤</span> Playlists
                     </a>
                 </li>
 
                 <li>
-                    <a href="/usuarios/">
+                    <a href="/biblioteca/usuarios">
                         <span>♧</span> Usuarios
                     </a>
                 </li>
@@ -89,11 +89,13 @@
         </aside>
 
         <!-- CONTENIDO PRINCIPAL -->
+
         <main class="column contenido-principal">
 
             <section class="section">
 
                 <!-- BIENVENIDA -->
+
                 <div class="bloque-bienvenida">
 
                     <p class="texto-rojo">
@@ -116,79 +118,58 @@
 
                 </div>
 
-                <!-- ESTADÍSTICAS -->
-                <div class="columns mt-5">
+                <!-- ACCESOS A LAS SECCIONES -->
 
-                    <div class="column">
-                        <div class="card tarjeta-estadistica">
-                            <div class="card-content">
-                                <p class="heading">COLECCIÓN</p>
-                                <p class="title is-4">Canciones</p>
-                                <p class="icono-tarjeta">♫</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="column">
-                        <div class="card tarjeta-estadistica">
-                            <div class="card-content">
-                                <p class="heading">BIBLIOTECA</p>
-                                <p class="title is-4">Artistas</p>
-                                <p class="icono-tarjeta">♙</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="column">
-                        <div class="card tarjeta-estadistica">
-                            <div class="card-content">
-                                <p class="heading">ORGANIZACIÓN</p>
-                                <p class="title is-4">Playlists</p>
-                                <p class="icono-tarjeta">▤</p>
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
-
-                <!-- EXPLORAR -->
                 <div class="mt-6">
 
-                    <h2 class="title is-4 titulo-seccion">
-                        Explora YoulistMusic
+                    <p class="texto-rojo">
+                        EXPLORA TU BIBLIOTECA
+                    </p>
+
+                    <h2 class="title is-4 has-text-white">
+                        ¿Qué deseas administrar?
                     </h2>
 
-                    <div class="columns">
+                    <div class="columns is-multiline mt-4">
 
-                        <div class="column">
-                            <a href="/biblioteca/canciones"
-                               class="card tarjeta-explorar">
-                                <div class="card-content">
-                                    <span class="icono-grande">♫</span>
-                                    <h3 class="title is-5">Canciones</h3>
-                                    <p>Administra tu colección musical.</p>
+                        <div class="column is-4">
+                            <a href="/biblioteca/canciones">
+                                <div class="box tarjeta-estadistica">
+                                    <p class="texto-rojo">♫</p>
+                                    <h3 class="title is-4 has-text-white">
+                                        Canciones
+                                    </h3>
+                                    <p class="has-text-grey">
+                                        Consulta y administra tu colección musical.
+                                    </p>
                                 </div>
                             </a>
                         </div>
 
-                        <div class="column">
-                            <a href="/artistas/"
-                               class="card tarjeta-explorar">
-                                <div class="card-content">
-                                    <span class="icono-grande">♙</span>
-                                    <h3 class="title is-5">Artistas</h3>
-                                    <p>Consulta todos tus artistas.</p>
+                        <div class="column is-4">
+                            <a href="/biblioteca/artistas">
+                                <div class="box tarjeta-estadistica">
+                                    <p class="texto-rojo">♙</p>
+                                    <h3 class="title is-4 has-text-white">
+                                        Artistas
+                                    </h3>
+                                    <p class="has-text-grey">
+                                        Explora y administra tus artistas favoritos.
+                                    </p>
                                 </div>
                             </a>
                         </div>
 
-                        <div class="column">
-                            <a href="/playlists/"
-                               class="card tarjeta-explorar">
-                                <div class="card-content">
-                                    <span class="icono-grande">▤</span>
-                                    <h3 class="title is-5">Playlists</h3>
-                                    <p>Organiza canciones en listas.</p>
+                        <div class="column is-4">
+                            <a href="/biblioteca/playlists">
+                                <div class="box tarjeta-estadistica">
+                                    <p class="texto-rojo">▤</p>
+                                    <h3 class="title is-4 has-text-white">
+                                        Playlists
+                                    </h3>
+                                    <p class="has-text-grey">
+                                        Crea y organiza tus listas de reproducción.
+                                    </p>
                                 </div>
                             </a>
                         </div>
@@ -200,10 +181,15 @@
             </section>
 
             <!-- FOOTER -->
+
             <footer class="footer pie-pagina">
+
                 <div class="content has-text-centered">
-                    <p>YoulistMusic © 2026 · Tu mundo musical</p>
+                    <p>
+                        YoulistMusic © 2026 · Tu mundo musical
+                    </p>
                 </div>
+
             </footer>
 
         </main>

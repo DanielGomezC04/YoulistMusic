@@ -94,6 +94,7 @@
 
                         <div class="field">
                             <label class="label has-text-white">Nombre</label>
+
                             <input class="input"
                                    type="text"
                                    name="nombre"
@@ -102,6 +103,7 @@
 
                         <div class="field">
                             <label class="label has-text-white">Biografía</label>
+
                             <textarea class="textarea"
                                       name="biografia"
                                       placeholder="Escribe una breve biografía"></textarea>
@@ -109,6 +111,7 @@
 
                         <div class="field">
                             <label class="label has-text-white">Imagen del artista</label>
+
                             <input class="input"
                                    type="file"
                                    name="archivo"
@@ -144,23 +147,37 @@
                             <div class="has-text-centered">
 
                                 {% if artista.imagen_url %}
-                                <img src="{{ artista.imagen_url }}"
-                                     alt="{{ artista.nombre }}"
-                                     class="portada-cancion">
+                                    <img src="{{ artista.imagen_url }}"
+                                         alt="{{ artista.nombre }}"
+                                         class="portada-cancion">
                                 {% else %}
-                                <div class="has-text-grey">
-                                    Sin imagen
-                                </div>
+                                    <div class="has-text-grey">
+                                        Sin imagen
+                                    </div>
                                 {% endif %}
 
                                 <h2 class="title is-5 has-text-white mt-3">
                                     {{ artista.nombre }}
                                 </h2>
 
+                                <p class="texto-rojo">
+                                    {% set cantidad = canciones | selectattr('artista_id', 'equalto', artista.id) | list | length %}
+
+                                    {% if cantidad == 1 %}
+                                        1 canción
+                                    {% else %}
+                                        {{ cantidad }} canciones
+                                    {% endif %}
+                                </p>
+
                             </div>
 
                             <p class="has-text-grey mt-3">
-                                {{ artista.biografia or "Sin biografía registrada." }}
+                                {% if artista.biografia and artista.biografia | trim and artista.biografia | trim | lower != "string" %}
+                                    {{ artista.biografia }}
+                                {% else %}
+                                    No hay descripción
+                                {% endif %}
                             </p>
 
                         </div>
