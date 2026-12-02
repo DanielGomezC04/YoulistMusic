@@ -1,5 +1,5 @@
 
-from fastapi import APIRouter, status, HTTPException
+from fastapi import APIRouter, status, HTTPException, Form
 
 from models.usuario import (
     UsuarioBase,
@@ -24,7 +24,15 @@ router = APIRouter()
     status_code=status.HTTP_201_CREATED,
     response_model=UsuarioID
 )
-def crear_usuario(nuevo_usuario: UsuarioBase):
+def crear_usuario(
+    nombre: str = Form(...),
+    correo: str = Form(...)
+):
+    nuevo_usuario = UsuarioBase(
+        nombre=nombre,
+        correo=correo
+    )
+
     return crear_usuario_db(nuevo_usuario)
 
 

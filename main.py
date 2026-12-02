@@ -30,7 +30,6 @@ def iniciar_aplicacion():
     create_db_tables()
 
 
-# PAGINA PRINCIPAL
 @app.get("/")
 def inicio(request: Request):
     return templates.TemplateResponse(
@@ -40,7 +39,6 @@ def inicio(request: Request):
     )
 
 
-# PAGINA DE CANCIONES
 @app.get("/biblioteca/canciones")
 def pagina_canciones(request: Request):
     canciones = mostrar_canciones_db()
@@ -56,21 +54,21 @@ def pagina_canciones(request: Request):
     )
 
 
-# PAGINA DE ARTISTAS
 @app.get("/biblioteca/artistas")
 def pagina_artistas(request: Request):
     artistas = mostrar_artistas_db()
+    canciones = mostrar_canciones_db()
 
     return templates.TemplateResponse(
         request=request,
         name="artistas.html",
         context={
-            "artistas": artistas
+            "artistas": artistas,
+            "canciones": canciones
         }
     )
 
 
-# PAGINA DE PLAYLISTS
 @app.get("/biblioteca/playlists")
 def pagina_playlists(request: Request):
     playlists = mostrar_playlists_db()
@@ -84,12 +82,10 @@ def pagina_playlists(request: Request):
     )
 
 
-# PAGINA DE USUARIOS
 @app.get("/biblioteca/usuarios")
 def pagina_usuarios(request: Request):
     usuarios = [
-        usuario
-        for usuario in mostrar_usuarios_db()
+        usuario for usuario in mostrar_usuarios_db()
         if usuario.estado == "activo"
     ]
 
@@ -102,27 +98,7 @@ def pagina_usuarios(request: Request):
     )
 
 
-# RUTAS DE LA API
-app.include_router(
-    usuario.router,
-    prefix="/usuarios",
-    tags=["Usuarios"]
-)
-
-app.include_router(
-    artista.router,
-    prefix="/artistas",
-    tags=["Artistas"]
-)
-
-app.include_router(
-    cancion.router,
-    prefix="/canciones",
-    tags=["Canciones"]
-)
-
-app.include_router(
-    playlist.router,
-    prefix="/playlists",
-    tags=["Playlists"]
-)
+app.include_router(usuario.router, prefix="/usuarios", tags=["Usuarios"])
+app.include_router(artista.router, prefix="/artistas", tags=["Artistas"])
+app.include_router(cancion.router, prefix="/canciones", tags=["Canciones"])
+app.include_router(playlist.router, prefix="/playlists", tags=["Playlists"])
