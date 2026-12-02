@@ -1,5 +1,5 @@
 
-from fastapi import APIRouter, status, HTTPException
+from fastapi import APIRouter, status, HTTPException, Form
 
 from models.playlist import (
     PlaylistBase,
@@ -27,7 +27,15 @@ router = APIRouter()
     status_code=status.HTTP_201_CREATED,
     response_model=PlaylistID
 )
-def crear_playlist(nueva_playlist: PlaylistBase):
+def crear_playlist(
+    nombre: str = Form(...),
+    descripcion: str = Form(None)
+):
+    nueva_playlist = PlaylistBase(
+        nombre=nombre,
+        descripcion=descripcion
+    )
+
     return crear_playlist_db(nueva_playlist)
 
 
