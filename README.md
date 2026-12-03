@@ -1,91 +1,79 @@
-YoulistMusic 🎵
+# YoulistMusic
 
-Objetivo del proyecto
+Aplicación FastAPI para organizar una biblioteca musical. La interfaz usa Jinja2 y Bulma; los datos viven en PostgreSQL (Neon), las imágenes se guardan en Supabase Storage y la aplicación se despliega en Render.
 
-El objetivo de YoulistMusic es desarrollar una API que permita a los usuarios organizar su música favorita, registrando artistas, canciones, géneros musicales y listas de reproducción personalizadas. El proyecto busca facilitar la gestión de esta información mediante operaciones para crear, consultar, actualizar y eliminar registros, almacenando los datos en archivos CSV.
+## Esquema actual
 
-Este proyecto es una API para organizar música. Permite registrar artistas, canciones, géneros, usuarios y playlists para que cada usuario pueda crear sus propias listas de reproducción.
+```mermaid
+erDiagram
+    Artista ||--o{ Cancion : interpreta
+    Cancion }o--o{ Playlist : contiene
+    Usuario {
+        int id PK
+        string nombre
+        string correo
+        string estado "activo o inactivo; borrado lógico"
+    }
+    Artista {
+        int id PK
+        string nombre
+        string biografia
+        string imagen_url
+    }
+    Cancion {
+        int id PK
+        string titulo
+        int duracion
+        string genero "enum GeneroMusical"
+        int artista_id FK
+        string portada_url
+    }
+    Playlist {
+        int id PK
+        string nombre
+        string descripcion
+    }
+    PlaylistCancion {
+        int playlist_id PK, FK
+        int cancion_id PK, FK
+    }
+```
 
-Diagrama de modelos
+Cada canción pertenece a un artista y puede estar en varias playlists. El género usa `GeneroMusical`. Desactivar un usuario cambia su estado a `inactivo` sin borrar el registro. La interfaz presenta esas relaciones en ambas fichas y en los listados.
 
-Usuario
-  |
-  | 1 a muchos
-  v
-Playlist
-  |
-  | Muchos a muchos
-  v
-Cancion -------- Artista
-   |
-   | Muchos a muchos
-   v
- Genero
+## Rutas web
 
-## Mapa de Endpoints
-
-La API de YoulistMusic cuenta con endpoints para gestionar artistas, canciones, géneros musicales, usuarios y listas de reproducción. A través de estas rutas se pueden crear, consultar, actualizar y eliminar registros.
-
-### Artistas
-
-| Método | Endpoint | Descripción |
+| Método | Ruta | Vista |
 |---|---|---|
-| POST | `/artistas/` | Crear un artista |
-| GET | `/artistas/` | Consultar todos los artistas |
-| GET | `/artistas/{id}` | Consultar un artista por ID |
-| PATCH | `/artistas/{id}` | Actualizar un artista |
-| DELETE | `/artistas/{id}` | Eliminar un artista |
+| GET | `/` | Dashboard con totales y gráficas |
+| GET | `/biblioteca/canciones` | Canciones, artista y playlists asociadas |
+| GET | `/biblioteca/artistas` | Artistas y canciones |
+| GET | `/biblioteca/artistas/{artista_id}` | Ficha, canciones y playlists del artista |
+| GET | `/biblioteca/playlists` | Playlists y canciones |
+| GET | `/biblioteca/playlists/{playlist_id}` | Ficha, duración y edición de canciones |
+| GET | `/biblioteca/usuarios` | Usuarios activos |
+| GET | `/buscar?q=` | Búsqueda global |
 
-### Canciones
+La API mantiene sus routers `/canciones`, `/artistas`, `/playlists` y `/usuarios`.
 
-| Método | Endpoint | Descripción |
-|---|---|---|
-| POST | `/canciones/` | Crear una canción |
-| GET | `/canciones/` | Consultar todas las canciones |
-| GET | `/canciones/{id}` | Consultar una canción por ID |
-| PATCH | `/canciones/{id}` | Actualizar una canción |
-| DELETE | `/canciones/{id}` | Eliminar una canción |
+## Variables de entorno
 
-### Géneros
+| Variable | Uso |
+|---|---|
+| `DATABASE_URL` | Conexión de PostgreSQL en Neon |
+| `SUPABASE_URL` | URL del proyecto Supabase |
+| `SUPABASE_KEY` | Clave del servicio de almacenamiento |
+| `SUPABASE_BUCKET` | Bucket de imágenes |
 
-| Método | Endpoint | Descripción |
-|---|---|---|
-| POST | `/generos/` | Crear un género |
-| GET | `/generos/` | Consultar todos los géneros |
-| GET | `/generos/{id}` | Consultar un género por ID |
-| PATCH | `/generos/{id}` | Actualizar un género |
-| DELETE | `/generos/{id}` | Eliminar un género |
+Configúralas en el entorno local o en la configuración del servicio de Render. No subas secretos al repositorio.
 
-### Usuarios
+## Desarrollo local
 
-| Método | Endpoint | Descripción |
-|---|---|---|
-| POST | `/usuarios/` | Crear un usuario |
-| GET | `/usuarios/` | Consultar usuarios activos |
-| GET | `/usuarios/{id}` | Consultar un usuario por ID |
-| PATCH | `/usuarios/{id}` | Actualizar un usuario |
-| DELETE | `/usuarios/{id}` | Desactivar un usuario y conservar su registro histórico |
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+uvicorn main:app --reload
+```
 
-### Listas de reproducción
-
-| Método | Endpoint | Descripción |
-|---|---|---|
-| POST | `/playlists/` | Crear una lista de reproducción |
-| GET | `/playlists/` | Consultar todas las listas |
-| GET | `/playlists/{id}` | Consultar una lista por ID |
-| PATCH | `/playlists/{id}` | Actualizar una lista |
-| DELETE | `/playlists/{id}` | Eliminar una lista |
-
-### inicio en visual
-
-1.it clone https://github.com/DanielGomezC04/YoulistMusic.git
-2.python -m venv .venv
-3.Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-4. .\.venv\Scripts\Activate.ps1
-5. python -m pip install -r requirements.txt
-6. python.exe -m pip install --upgrade pip
-7. python -m uvicorn main:app --reload
-
-Las canciones pueden tener varios artistas y géneros, y una playlist puede contener varias canciones. Un usuario puede crear varias playlists.
-
-La información se guarda en archivos CSV y la API se desarrolla con Python y FastAPI.
+Abre `http://127.0.0.1:8000`; la documentación interactiva de la API está en `/docs`.
