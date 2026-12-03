@@ -248,3 +248,34 @@ body {
     }
 
 }
+
+/* Componentes compartidos para formularios y relaciones musicales */
+.input, .textarea, .select select { background:#181818; border-color:#3a3a3a; color:#f5f5f5; }
+.input::placeholder, .textarea::placeholder { color:#888; }
+.input:focus, .textarea:focus, .select select:focus { border-color:var(--rojo); box-shadow:0 0 0 .125em #e5091433; }
+.input[type=file]::file-selector-button { background:#292929; color:#fff; border:0; padding:.45em .8em; margin-right:.8em; }
+#avisos { position:fixed; top:1rem; right:1rem; z-index:100; width:min(420px, calc(100vw - 2rem)); }
+#avisos .notification { box-shadow:0 8px 28px #0009; }
+.modal-card, .modal-card-head, .modal-card-foot, .modal-card-body { background:#1b1b1b; color:#eee; border-color:#383838; }
+.modal-card-title, .modal-card-body, .modal-card .label { color:#eee; }
+.tabla-musica { background:#171717; color:#eee; }
+.tabla-musica th { color:#bbb; border-color:#363636; }
+.tabla-musica td { color:#e7e7e7; border-color:#303030; vertical-align:middle; }
+.tabla-musica tbody tr:hover { background:#242424; }
+.portada-cancion { width:100%; max-width:220px; aspect-ratio:1; object-fit:cover; border-radius:10px; }
+.imagen-grande { display:block; width:100%; max-width:420px; aspect-ratio:1; object-fit:cover; border-radius:14px; }
+.sin-imagen { display:grid; place-items:center; min-height:130px; border:1px dashed #555; border-radius:10px; color:#777; font-size:2rem; background:#181818; }
+.enlace-relacion { color:#ff5964; }
+.enlace-relacion:hover { color:#fff; }
+.etiqueta-relacion { background:#351316; color:#ff737b; border:1px solid #642329; margin:.15rem; }
+.bloque-relacion { background:#1b1b1b; border:1px solid #303030; border-radius:12px; padding:1.25rem; }
+.lista-mini { display:grid; gap:.45rem; color:#bdbdbd; }
+.lista-mini span, .lista-mini a { padding:.35rem .55rem; background:#222; border-radius:6px; }
+.numero-grande { color:#fff; font-size:2.2rem; font-weight:700; }
+.numero-grande small { color:#aaa; font-size:.9rem; font-weight:400; }
+.contenedor-grafica { height:260px; position:relative; }
+.barra-top { display:grid; grid-template-columns:minmax(90px,1fr) 2fr 2rem; align-items:center; gap:.8rem; color:#ddd; margin:.65rem 0; }
+.barra-top .progress { margin:0; background:#333; }
+.buscador-global { gap:.5rem; min-width:min(440px,50vw); }
+.breadcrumb a { color:#ff5964; }
+.help.is-danger { color:#ff737b; }
