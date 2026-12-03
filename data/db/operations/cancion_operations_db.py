@@ -3,6 +3,7 @@ from sqlmodel import Session, select
 
 from data.db.db_connection import engine
 from models.cancion import CancionBase, CancionID
+from models.playlist import PlaylistCancion
 
 
 def crear_cancion_db(nueva_cancion: CancionBase):
@@ -68,6 +69,11 @@ def eliminar_cancion_db(titulo: str):
     ).first()
 
     if cancion:
+        relaciones = session.exec(
+            select(PlaylistCancion).where(PlaylistCancion.cancion_id == cancion.id)
+        ).all()
+        for relacion in relaciones:
+            session.delete(relacion)
         session.delete(cancion)
         session.commit()
 
