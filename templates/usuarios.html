@@ -1,336 +1,91 @@
+{% extends 'base.html' %}
+{% set pagina = 'usuarios' %}
 
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% block titulo %}Usuarios{% endblock %}
 
-    <title>YoulistMusic | Usuarios</title>
+{% block contenido %}
+<p class="texto-rojo">ADMINISTRACIÓN</p>
+<h1 class="title is-3 has-text-white">Usuarios</h1>
+<button class="button boton-rojo" onclick="document.getElementById('form-usuario').classList.toggle('is-hidden')">＋ Agregar usuario</button>
 
-    <link rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css">
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', path='css/styles.css') }}">
-</head>
-
-<body>
-
-    <nav class="navbar barra-navegacion">
-        <div class="navbar-brand">
-            <a class="navbar-item logo" href="/">
-                Youlist<span>Music</span>
-            </a>
-        </div>
-
-        <div class="navbar-menu is-active">
-            <div class="navbar-end">
-                <div class="navbar-item">
-                    <span class="tag estado">TU BIBLIOTECA MUSICAL</span>
-                </div>
-            </div>
-        </div>
-    </nav>
-
-    <div class="columns is-gapless">
-
-        <aside class="column is-2 menu-lateral">
-
-            <p class="menu-label">GENERAL</p>
-
-            <ul class="menu-list">
-                <li><a href="/">⌂ Inicio</a></li>
-                <li><a href="/biblioteca/canciones">♫ Canciones</a></li>
-                <li><a href="/biblioteca/artistas">♙ Artistas</a></li>
-                <li><a href="/biblioteca/playlists">▤ Playlists</a></li>
-                <li><a href="/biblioteca/usuarios" class="is-active">♧ Usuarios</a></li>
-            </ul>
-
-            <div class="mensaje-lateral">
-                <p>Tu música.</p>
-                <p>Tu colección.</p>
-                <span>YoulistMusic © 2026</span>
-            </div>
-
-        </aside>
-
-        <main class="column contenido-principal">
-
-            <section class="section">
-
-                <div class="level">
-                    <div class="level-left">
-                        <div>
-                            <p class="texto-rojo">BIBLIOTECA MUSICAL</p>
-
-                            <h1 class="title is-3 has-text-white">
-                                Usuarios
-                            </h1>
-
-                            <p class="has-text-grey">
-                                Administra los usuarios registrados en YoulistMusic.
-                            </p>
-                        </div>
-                    </div>
-
-                    <div class="level-right">
-                        <button class="button boton-rojo"
-                                onclick="document.getElementById('formulario').classList.toggle('is-hidden')">
-                            + Agregar usuario
-                        </button>
-                    </div>
-                </div>
-
-                <!-- FORMULARIO PARA AGREGAR -->
-
-                <div id="formulario" class="box tarjeta-estadistica is-hidden">
-
-                    <h2 class="title is-5 has-text-white">
-                        Registrar usuario
-                    </h2>
-
-                    <form action="/usuarios/" method="POST">
-
-                        <div class="field">
-                            <label class="label has-text-white">
-                                Nombre
-                            </label>
-
-                            <input class="input"
-                                   type="text"
-                                   name="nombre"
-                                   placeholder="Nombre del usuario"
-                                   required>
-                        </div>
-
-                        <div class="field">
-                            <label class="label has-text-white">
-                                Correo electrónico
-                            </label>
-
-                            <input class="input"
-                                   type="email"
-                                   name="correo"
-                                   placeholder="usuario@correo.com"
-                                   required>
-                        </div>
-
-                        <button type="submit" class="button boton-rojo">
-                            Guardar usuario
-                        </button>
-
-                    </form>
-
-                </div>
-
-                <!-- BUSCADOR -->
-
-                <div class="field mt-5">
-                    <label class="label has-text-white">
-                        Buscar usuario
-                    </label>
-
-                    <input id="buscador"
-                           class="input"
-                           type="text"
-                           placeholder="Escribe el nombre o correo del usuario...">
-                </div>
-
-                <!-- TABLA DE USUARIOS -->
-
-                <div class="table-container mt-5">
-
-                    <table class="table is-fullwidth tabla-musica">
-
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>Nombre</th>
-                                <th>Correo electrónico</th>
-                                <th>Estado</th>
-                                <th>Acciones</th>
-                            </tr>
-                        </thead>
-
-                        <tbody id="lista-usuarios">
-
-                            {% for usuario in usuarios %}
-
-                            <tr>
-                                <td>{{ usuario.id }}</td>
-
-                                <td>{{ usuario.nombre }}</td>
-
-                                <td>{{ usuario.correo }}</td>
-
-                                <td>
-                                    <span class="tag is-success">
-                                        {{ usuario.estado }}
-                                    </span>
-                                </td>
-
-                                <td>
-                                    <div class="buttons">
-
-                                        <button class="button is-small is-info boton-editar"
-                                                data-id="{{ usuario.id }}"
-                                                data-nombre="{{ usuario.nombre }}"
-                                                data-correo="{{ usuario.correo }}">
-                                            Editar
-                                        </button>
-
-                                        <button class="button is-small is-danger boton-eliminar"
-                                                data-id="{{ usuario.id }}">
-                                            Eliminar
-                                        </button>
-
-                                    </div>
-                                </td>
-                            </tr>
-
-                            {% else %}
-
-                            <tr>
-                                <td colspan="5" class="has-text-centered">
-                                    No hay usuarios registrados.
-                                </td>
-                            </tr>
-
-                            {% endfor %}
-
-                        </tbody>
-
-                    </table>
-
-                </div>
-
-            </section>
-
-        </main>
-
+<form class="box tarjeta-estadistica is-hidden" id="form-usuario"
+      action="/usuarios/" method="post" data-fetch>
+    <div class="field">
+        <label class="label" for="nombre-usuario">Nombre</label>
+        <input class="input" id="nombre-usuario" name="nombre" required minlength="2">
     </div>
+    <div class="field">
+        <label class="label" for="correo-usuario">Correo</label>
+        <input class="input" id="correo-usuario" type="email" name="correo" required>
+    </div>
+    <button class="button boton-rojo">Registrar</button>
+</form>
 
-    <script>
+<div class="field mt-5">
+    <label class="label" for="filtro-usuarios">Buscar usuario</label>
+    <input id="filtro-usuarios" class="input" placeholder="Nombre o correo">
+</div>
+<div class="table-container">
+    <table class="table is-fullwidth tabla-musica">
+        <thead><tr><th>Nombre</th><th>Correo</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody>
+        {% for u in usuarios %}
+        <tr data-usuario-id="{{ u.id }}">
+            <td>{{ u.nombre }}</td>
+            <td>{{ u.correo }}</td>
+            <td><span class="tag {{ 'is-success' if u.estado == 'activo' else 'is-danger' }}" data-estado>{{ u.estado }}</span></td>
+            <td>
+                {% if u.estado == 'activo' %}
+                <button class="button is-small is-info editar-usuario"
+                        data-id="{{ u.id }}" data-nombre="{{ u.nombre }}" data-correo="{{ u.correo }}">Editar</button>
+                <button class="button is-small is-danger desactivar-usuario" data-id="{{ u.id }}">Desactivar</button>
+                {% else %}
+                <span class="has-text-grey">Cuenta desactivada</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4">No hay usuarios registrados.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
 
-        // BUSCADOR DE USUARIOS
+{% block scripts %}
+<script>
+filtrarEn('#filtro-usuarios', '.tabla-musica tbody tr');
 
-        const buscador = document.getElementById("buscador");
+document.querySelectorAll('.editar-usuario').forEach(boton => {
+    boton.addEventListener('click', () => editar({
+        titulo: 'Editar usuario',
+        url: '/usuarios/' + boton.dataset.id,
+        campos: [
+            {nombre: 'nombre', label: 'Nombre', valor: boton.dataset.nombre, required: true},
+            {nombre: 'correo', label: 'Correo', tipo: 'email', valor: boton.dataset.correo, required: true}
+        ]
+    }));
+});
 
-        buscador.addEventListener("input", function () {
+document.querySelectorAll('.desactivar-usuario').forEach(boton => {
+    boton.addEventListener('click', async () => {
+        if (!await confirmar('¿Desactivar este usuario?')) return;
+        const respuesta = await pedir('/usuarios/' + boton.dataset.id, {method: 'DELETE'});
+        if (!respuesta.ok) {
+            aviso(mensajeDeError(respuesta.datos), 'is-danger');
+            return;
+        }
 
-            const texto = this.value.toLowerCase();
-
-            document.querySelectorAll("#lista-usuarios tr").forEach(fila => {
-
-                fila.style.display = fila.textContent.toLowerCase().includes(texto)
-                    ? ""
-                    : "none";
-
-            });
-
-        });
-
-
-        // EDITAR USUARIO
-
-        document.querySelectorAll(".boton-editar").forEach(boton => {
-
-            boton.addEventListener("click", async function () {
-
-                const id = this.dataset.id;
-                const nombreActual = this.dataset.nombre;
-                const correoActual = this.dataset.correo;
-
-                const nuevoNombre = prompt("Nuevo nombre:", nombreActual);
-
-                if (nuevoNombre === null) {
-                    return;
-                }
-
-                if (nuevoNombre.trim() === "") {
-                    alert("El nombre no puede estar vacío.");
-                    return;
-                }
-
-                const nuevoCorreo = prompt("Nuevo correo electrónico:", correoActual);
-
-                if (nuevoCorreo === null) {
-                    return;
-                }
-
-                if (nuevoCorreo.trim() === "") {
-                    alert("El correo no puede estar vacío.");
-                    return;
-                }
-
-                try {
-
-                    const respuesta = await fetch(`/usuarios/${id}`, {
-                        method: "PATCH",
-                        headers: {
-                            "Content-Type": "application/json"
-                        },
-                        body: JSON.stringify({
-                            nombre: nuevoNombre.trim(),
-                            correo: nuevoCorreo.trim()
-                        })
-                    });
-
-                    if (respuesta.ok) {
-                        alert("Usuario actualizado correctamente.");
-                        location.reload();
-                    } else {
-                        const error = await respuesta.json();
-                        alert("No se pudo actualizar: " + (error.detail || "Error desconocido"));
-                    }
-
-                } catch (error) {
-                    alert("Error al conectar con el servidor.");
-                }
-
-            });
-
-        });
-
-
-        // ELIMINAR USUARIO
-
-        document.querySelectorAll(".boton-eliminar").forEach(boton => {
-
-            boton.addEventListener("click", async function () {
-
-                const id = this.dataset.id;
-
-                const confirmar = confirm(
-                    "¿Estás seguro de que deseas eliminar este usuario?"
-                );
-
-                if (!confirmar) {
-                    return;
-                }
-
-                try {
-
-                    const respuesta = await fetch(`/usuarios/${id}`, {
-                        method: "DELETE"
-                    });
-
-                    if (respuesta.ok) {
-                        alert("Usuario desactivado correctamente.");
-                        location.reload();
-                    } else {
-                        alert("No se pudo eliminar el usuario.");
-                    }
-
-                } catch (error) {
-                    alert("Error al conectar con el servidor.");
-                }
-
-            });
-
-        });
-
-    </script>
-
-</body>
-</html>
+        const fila = boton.closest('tr');
+        const estado = fila.querySelector('[data-estado]');
+        estado.textContent = 'inactivo';
+        estado.classList.remove('is-success');
+        estado.classList.add('is-danger');
+        fila.querySelector('.editar-usuario').disabled = true;
+        boton.disabled = true;
+        boton.textContent = 'Desactivado';
+        aviso('Usuario desactivado.');
+    });
+});
+</script>
+{% endblock %}
