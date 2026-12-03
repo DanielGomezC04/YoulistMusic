@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% set pagina = 'artistas' %}
+{% from 'macros.html' import imagen, duracion %}
+
+{% block titulo %}{{ artista.nombre }}{% endblock %}
+
+{% block contenido %}
+<nav class="breadcrumb" aria-label="migas de pan">
+    <ul>
+        <li><a href="/biblioteca/artistas">Artistas</a></li>
+        <li class="is-active"><a aria-current="page">{{ artista.nombre }}</a></li>
+    </ul>
+</nav>
+
+<div class="columns">
+    <div class="column is-4">{{ imagen(artista.imagen_url, artista.nombre, true) }}</div>
+    <div class="column">
+        <p class="texto-rojo">FICHA DE ARTISTA</p>
+        <h1 class="title is-2 has-text-white">{{ artista.nombre }}</h1>
+        <p class="has-text-grey">
+            {{ artista.biografia if artista.biografia and artista.biografia|lower != 'string' else 'Aún no hay biografía.' }}
+        </p>
+        <div class="buttons mt-4">
+            <button class="button is-info" id="editar-artista"
+                    data-nombre="{{ artista.nombre }}"
+                    data-biografia="{{ artista.biografia or '' }}"
+                    data-imagen="{{ artista.imagen_url or '' }}">Editar</button>
+            <button class="button is-danger" {% if canciones %}disabled title="Primero mueve o elimina sus canciones"{% else %}id="eliminar-artista"{% endif %}>
+                Eliminar artista
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="columns">
+    <div class="column is-8">
+        <div class="bloque-relacion">
+            <h2 class="title is-4 has-text-white">Canciones de {{ artista.nombre }}</h2>
+            <div class="table-container">
+                <table class="table is-fullwidth tabla-musica">
+                    <thead><tr><th>Título</th><th>Género</th><th>Duración</th><th>En playlists</th></tr></thead>
+                    <tbody>
+                    {% for c in canciones %}
+                    <tr>
+                        <td>{{ c.titulo }}</td>
+                        <td>{{ c.genero.value if c.genero.value is defined else c.genero }}</td>
+                        <td>{{ duracion(c.duracion) }}</td>
+                        <td>
+                            {% for p in playlists_de_cancion.get(c.id, []) %}
+                            <a class="tag etiqueta-relacion" href="/biblioteca/playlists/{{ p.id }}">{{ p.nombre }}</a>
+                            {% else %}—{% endfor %}
+                        </td>
+                    </tr>
+                    {% else %}<tr><td colspan="4">Este artista aún no tiene canciones.</td></tr>{% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="column">
+        <div class="bloque-relacion">
+            <h2 class="title is-5 has-text-white">Aparece en playlists</h2>
+            <div class="lista-mini">
+                {% for p in playlists %}<a href="/biblioteca/playlists/{{ p.id }}">{{ p.nombre }}</a>
+                {% else %}<span>No aparece en playlists.</span>{% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const botonEditarArtista = document.getElementById('editar-artista');
+botonEditarArtista.addEventListener('click', () => editar({
+    titulo: 'Editar artista',
+    url: '/artistas/' + encodeURIComponent(botonEditarArtista.dataset.nombre),
+    campos: [
+        {nombre: 'nombre', label: 'Nombre', valor: botonEditarArtista.dataset.nombre, required: true},
+        {nombre: 'biografia', label: 'Biografía', tipo: 'textarea', valor: botonEditarArtista.dataset.biografia},
+        {nombre: 'imagen_url', label: 'URL de imagen', tipo: 'url', valor: botonEditarArtista.dataset.imagen}
+    ]
+}));
+
+const botonEliminarArtista = document.getElementById('eliminar-artista');
+if (botonEliminarArtista) {
+    botonEliminarArtista.addEventListener('click', () => eliminarRecurso(
+        '/artistas/' + encodeURIComponent(botonEditarArtista.dataset.nombre),
+        '¿Eliminar este artista?'
+    ));
+}
+</script>
+{% endblock %}

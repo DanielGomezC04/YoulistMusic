@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>YoulistMusic · {% block titulo %}Biblioteca{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', path='css/styles.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<body>
+<nav class="navbar barra-navegacion"><div class="navbar-brand"><a class="navbar-item logo" href="/">Youlist<span>Music</span></a></div>
+<div class="navbar-menu is-active"><div class="navbar-end"><form class="navbar-item buscador-global" action="/buscar" method="get"><input class="input" name="q" minlength="2" required placeholder="Buscar música, artistas…" aria-label="Buscar"><button class="button boton-rojo">Buscar</button></form><div class="navbar-item"><span class="tag estado">TU BIBLIOTECA MUSICAL</span></div></div></div></nav>
+<div class="columns is-gapless"><aside class="column is-2 menu-lateral"><p class="menu-label">BIBLIOTECA</p><ul class="menu-list">
+{% for etiqueta, ruta, icono, clave in [('Inicio','/','⌂','inicio'),('Canciones','/biblioteca/canciones','♫','canciones'),('Artistas','/biblioteca/artistas','♬','artistas'),('Playlists','/biblioteca/playlists','▤','playlists'),('Usuarios','/biblioteca/usuarios','♙','usuarios')] %}
+<li><a href="{{ ruta }}" class="{% if pagina == clave %}is-active{% endif %}"><span>{{ icono }}</span>{{ etiqueta }}</a></li>{% endfor %}</ul><div class="mensaje-lateral"><p>Tu música.</p><p>Tu colección.</p><span>YoulistMusic © 2026</span></div></aside>
+<main class="column contenido-principal"><section class="section">{% block contenido %}{% endblock %}</section></main></div>
+<div id="avisos" aria-live="polite"></div>
+<div class="modal" id="modal-confirmar"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Confirmar acción</p><button class="delete cerrar-modal" aria-label="Cerrar"></button></header><section class="modal-card-body" data-mensaje>¿Quieres continuar?</section><footer class="modal-card-foot"><button class="button is-danger" data-confirmar>Continuar</button><button class="button cerrar-modal">Cancelar</button></footer></div></div>
+<div class="modal" id="modal-editar"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title" data-titulo-editar>Editar</p><button class="delete cerrar-modal" aria-label="Cerrar"></button></header><section class="modal-card-body"><form id="form-editar" data-editar-dinamico></form></section><footer class="modal-card-foot"><button class="button is-danger" form="form-editar">Guardar</button><button class="button cerrar-modal">Cancelar</button></footer></div></div>
+<script src="{{ url_for('static', path='js/app.js') }}"></script>{% block scripts %}{% endblock %}
+</body></html>
