@@ -1,220 +1,78 @@
+{% extends 'base.html' %}
+{% set pagina = 'artistas' %}
+{% from 'macros.html' import imagen %}
 
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% block titulo %}Artistas{% endblock %}
 
-    <title>YoulistMusic | Artistas</title>
+{% block contenido %}
+<p class="texto-rojo">BIBLIOTECA MUSICAL</p>
+<h1 class="title is-3 has-text-white">Artistas</h1>
+<button class="button boton-rojo" onclick="document.getElementById('form-artista').classList.toggle('is-hidden')">＋ Agregar artista</button>
 
-    <link rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css">
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', path='css/styles.css') }}">
-</head>
-
-<body>
-
-    <nav class="navbar barra-navegacion">
-        <div class="navbar-brand">
-            <a class="navbar-item logo" href="/">
-                Youlist<span>Music</span>
-            </a>
-        </div>
-
-        <div class="navbar-menu is-active">
-            <div class="navbar-end">
-                <div class="navbar-item">
-                    <span class="tag estado">TU BIBLIOTECA MUSICAL</span>
-                </div>
-            </div>
-        </div>
-    </nav>
-
-    <div class="columns is-gapless">
-
-        <aside class="column is-2 menu-lateral">
-
-            <p class="menu-label">GENERAL</p>
-
-            <ul class="menu-list">
-                <li><a href="/">⌂ Inicio</a></li>
-                <li><a href="/biblioteca/canciones">♫ Canciones</a></li>
-                <li><a href="/biblioteca/artistas" class="is-active">♙ Artistas</a></li>
-                <li><a href="/biblioteca/playlists">▤ Playlists</a></li>
-                <li><a href="/biblioteca/usuarios">♧ Usuarios</a></li>
-            </ul>
-
-            <div class="mensaje-lateral">
-                <p>Tu música.</p>
-                <p>Tu colección.</p>
-                <span>YoulistMusic © 2026</span>
-            </div>
-
-        </aside>
-
-        <main class="column contenido-principal">
-
-            <section class="section">
-
-                <div class="level">
-                    <div class="level-left">
-                        <div>
-                            <p class="texto-rojo">BIBLIOTECA MUSICAL</p>
-
-                            <h1 class="title is-3 has-text-white">
-                                Artistas
-                            </h1>
-
-                            <p class="has-text-grey">
-                                Administra y consulta los artistas de tu colección.
-                            </p>
-                        </div>
-                    </div>
-
-                    <div class="level-right">
-                        <button class="button boton-rojo"
-                                onclick="document.getElementById('formulario').classList.toggle('is-hidden')">
-                            + Agregar artista
-                        </button>
-                    </div>
-                </div>
-
-                <!-- FORMULARIO -->
-                <div id="formulario" class="box tarjeta-estadistica is-hidden">
-
-                    <h2 class="title is-5 has-text-white">
-                        Registrar artista
-                    </h2>
-
-                    <form action="/artistas/"
-                          method="POST"
-                          enctype="multipart/form-data">
-
-                        <div class="field">
-                            <label class="label has-text-white">Nombre</label>
-
-                            <input class="input"
-                                   type="text"
-                                   name="nombre"
-                                   required>
-                        </div>
-
-                        <div class="field">
-                            <label class="label has-text-white">Biografía</label>
-
-                            <textarea class="textarea"
-                                      name="biografia"
-                                      placeholder="Escribe una breve biografía"></textarea>
-                        </div>
-
-                        <div class="field">
-                            <label class="label has-text-white">Imagen del artista</label>
-
-                            <input class="input"
-                                   type="file"
-                                   name="archivo"
-                                   accept="image/*">
-                        </div>
-
-                        <button type="submit" class="button boton-rojo">
-                            Guardar artista
-                        </button>
-
-                    </form>
-                </div>
-
-                <!-- BUSCADOR -->
-                <div class="field mt-5">
-                    <label class="label has-text-white">Buscar artista</label>
-
-                    <input id="buscador"
-                           class="input"
-                           type="text"
-                           placeholder="Escribe el nombre de un artista...">
-                </div>
-
-                <!-- LISTA DE ARTISTAS -->
-                <div class="columns is-multiline mt-4" id="lista-artistas">
-
-                    {% for artista in artistas %}
-
-                    <div class="column is-4 tarjeta-artista">
-
-                        <div class="box tarjeta-estadistica">
-
-                            <div class="has-text-centered">
-
-                                {% if artista.imagen_url %}
-                                    <img src="{{ artista.imagen_url }}"
-                                         alt="{{ artista.nombre }}"
-                                         class="portada-cancion">
-                                {% else %}
-                                    <div class="has-text-grey">
-                                        Sin imagen
-                                    </div>
-                                {% endif %}
-
-                                <h2 class="title is-5 has-text-white mt-3">
-                                    {{ artista.nombre }}
-                                </h2>
-
-                                <p class="texto-rojo">
-                                    {% set cantidad = canciones | selectattr('artista_id', 'equalto', artista.id) | list | length %}
-
-                                    {% if cantidad == 1 %}
-                                        1 canción
-                                    {% else %}
-                                        {{ cantidad }} canciones
-                                    {% endif %}
-                                </p>
-
-                            </div>
-
-                            <p class="has-text-grey mt-3">
-                                {% if artista.biografia and artista.biografia | trim and artista.biografia | trim | lower != "string" %}
-                                    {{ artista.biografia }}
-                                {% else %}
-                                    No hay descripción
-                                {% endif %}
-                            </p>
-
-                        </div>
-
-                    </div>
-
-                    {% else %}
-
-                    <div class="column is-12">
-                        <p class="has-text-grey has-text-centered">
-                            No hay artistas registrados.
-                        </p>
-                    </div>
-
-                    {% endfor %}
-
-                </div>
-
-            </section>
-
-        </main>
-
+<form id="form-artista" class="box tarjeta-estadistica is-hidden"
+      action="/artistas/" method="post" enctype="multipart/form-data" data-fetch>
+    <div class="field">
+        <label class="label" for="nombre-artista">Nombre</label>
+        <input class="input" id="nombre-artista" name="nombre" required>
     </div>
+    <div class="field">
+        <label class="label" for="biografia-artista">Biografía</label>
+        <textarea class="textarea" id="biografia-artista" name="biografia"></textarea>
+    </div>
+    <div class="field">
+        <label class="label" for="imagen-url-artista">URL de imagen</label>
+        <input class="input" id="imagen-url-artista" type="url" name="imagen_url"
+               placeholder="https://ejemplo.com/imagen.jpg">
+        <p class="help">Usa una URL o selecciona un archivo.</p>
+    </div>
+    <div class="field">
+        <label class="label" for="archivo-artista">Subir imagen</label>
+        <input class="input" id="archivo-artista" type="file" name="archivo" accept="image/*" disabled>
+    </div>
+    <button class="button boton-rojo">Guardar artista</button>
+</form>
 
-    <script>
-        const buscador = document.getElementById("buscador");
+<div class="field mt-5">
+    <label class="label" for="filtro-artistas">Buscar artista</label>
+    <input class="input" id="filtro-artistas" placeholder="Nombre o canción">
+</div>
+<div class="columns is-multiline">
+    {% for a in artistas %}
+    {% set lista = canciones_de_artista.get(a.id, []) %}
+    <div class="column is-4 tarjeta-artista">
+        <a href="/biblioteca/artistas/{{ a.id }}">{{ imagen(a.imagen_url, a.nombre) }}</a>
+        <div class="box tarjeta-estadistica">
+            <a class="enlace-relacion title is-5" href="/biblioteca/artistas/{{ a.id }}">{{ a.nombre }}</a>
+            <p class="has-text-grey">{{ lista|length }} canciones</p>
+            <div class="lista-mini">
+                {% for c in lista[:3] %}<span>{{ c.titulo }}</span>
+                {% else %}<span>Sin canciones todavía</span>{% endfor %}
+            </div>
+        </div>
+    </div>
+    {% else %}<p class="has-text-grey">Aún no hay artistas.</p>{% endfor %}
+</div>
+{% endblock %}
 
-        buscador.addEventListener("input", function () {
-            const texto = this.value.toLowerCase();
-
-            document.querySelectorAll(".tarjeta-artista").forEach(tarjeta => {
-                tarjeta.style.display = tarjeta.textContent.toLowerCase().includes(texto)
-                    ? ""
-                    : "none";
-            });
-        });
-    </script>
-
-</body>
-</html>
+{% block scripts %}
+<script>
+filtrarEn('#filtro-artistas', '.tarjeta-artista');
+const urlImagenArtista = document.getElementById('imagen-url-artista');
+const archivoImagenArtista = document.getElementById('archivo-artista');
+archivoImagenArtista.disabled = true;
+urlImagenArtista.addEventListener('input', () => {
+    if (urlImagenArtista.value) {
+        archivoImagenArtista.value = '';
+        archivoImagenArtista.disabled = true;
+    }
+});
+archivoImagenArtista.addEventListener('change', () => {
+    if (archivoImagenArtista.files.length) {
+        urlImagenArtista.value = '';
+        archivoImagenArtista.disabled = false;
+    } else {
+        archivoImagenArtista.disabled = true;
+    }
+});
+</script>
+{% endblock %}
